@@ -76,6 +76,20 @@ func (g Game) Hint(p string) string {
 // gamesOrder 决定首页展示顺序。Icon 是 web/static/img/ 下的图标文件名（game-icons.net）。
 var gamesOrder = []Game{
 	{
+		ID: "mahjong", Title: "四川麻将", Icon: "domino-tiles", Accent: "#306838",
+		Tagline:     "一人对战三位电脑，换三张、定缺，血战到底。",
+		Platforms:   []string{PlatformDesktop, PlatformMobile},
+		HintDesktop: "点击选牌，再点击出牌；Enter 出牌。碰、杠、胡按提示操作，进度自动保存在本机。",
+		HintMobile:  "轻触选牌，再点出牌；换三张需选同花色的三张牌。进度自动保存。",
+	},
+	{
+		ID: "doudizhu", Title: "斗地主", Icon: "card-pick", Accent: "#306838",
+		Tagline:     "一人对战两位电脑，抢地主翻倍，先出完牌的一方获胜。",
+		Platforms:   []string{PlatformDesktop, PlatformMobile},
+		HintDesktop: "点击选牌，Enter 出牌，空格不出。",
+		HintMobile:  "轻触选牌，再点出牌。",
+	},
+	{
 		ID: "chess", Title: "国际象棋", Icon: "chess-knight", Accent: "#306838",
 		Tagline:     "将死对方国王，支持人机与同屏双人。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},

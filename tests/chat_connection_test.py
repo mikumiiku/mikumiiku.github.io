@@ -2,6 +2,15 @@
 import json, os, threading, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
+def open_settings(page):
+ if page.locator('#chat-toggle-sidebar').get_attribute('aria-expanded')!='true':
+  page.locator('#chat-toggle-sidebar').click()
+ page.get_by_role('button',name='设置',exact=True).click()
+def set_effort(page, effort):
+ open_settings(page)
+ page.get_by_label('思考等级',exact=True).select_option(effort)
+ page.get_by_role('button',name='完成',exact=True).click()
+ page.locator('#chat-toggle-sidebar').click()
 BASE=os.environ.get('CHAT_BASE','http://127.0.0.1:8036')
 chat_requests=[]
 class Service(BaseHTTPRequestHandler):
@@ -43,17 +52,17 @@ with sync_playwright() as p:
  options=page.locator('#chat-profile-select optgroup option').evaluate_all('(nodes)=>nodes.map(n=>({label:n.textContent,value:n.value}))')
  page.get_by_label('模型',exact=True).select_option(next(o['value'] for o in options if o['label']=='z-model'))
  for effort in ['low','medium','high','xhigh','max','']:
-  page.get_by_label('思考等级',exact=True).select_option(effort)
+  set_effort(page, effort)
   page.locator('#chat-input').fill('effort '+(effort or 'default'))
   page.get_by_role('button',name='发送',exact=True).click()
   page.wait_for_function("document.querySelector('#chat-stop').hidden")
   assert chat_requests[-1]['model']=='z-model'
   assert chat_requests[-1].get('reasoning_effort','')==effort
   if not effort:assert 'reasoning_effort' not in chat_requests[-1]
- page.get_by_label('思考等级',exact=True).select_option('high');page.reload()
+ set_effort(page, 'high');page.reload()
  assert page.get_by_label('思考等级',exact=True).input_value()=='high'
  assert page.locator('#chat-profile-select option:checked').inner_text()=='z-model'
- page.get_by_role('button',name='设置',exact=True).click()
+ open_settings(page)
  original=page.evaluate("localStorage.getItem('homepage:e1:app:chat')")
  page.get_by_label('API Key',exact=True).fill('bad');page.get_by_role('button',name='重新连接',exact=True).click()
  page.wait_for_function("!document.querySelector('#chat-config-error').hidden")
@@ -78,13 +87,13 @@ with sync_playwright() as p:
  assert page.evaluate("localStorage.getItem('homepage:e1:app:chat')")==original
  page.evaluate('window.setTimeout=window.connectionTestTimer')
  page.get_by_role('button',name='关闭设置',exact=True).click();page.get_by_role('button',name='放弃修改',exact=True).click()
- page.get_by_role('button',name='设置',exact=True).click()
+ open_settings(page)
  page.locator('#chat-preferences summary').click();page.get_by_label('连接名称（可选）',exact=True).fill('我的模型服务')
  page.get_by_role('button',name='保存设置',exact=True).click()
  assert page.locator('#chat-config-select option:checked').inner_text()=='我的模型服务'
  page.get_by_role('button',name='完成',exact=True).click()
  # A second service owns its own model group even when IDs are identical.
- page.get_by_role('button',name='设置',exact=True).click();page.get_by_role('button',name='添加连接',exact=True).click()
+ open_settings(page);page.get_by_role('button',name='添加连接',exact=True).click()
  page.get_by_label('Base URL',exact=True).fill('http://localhost:8092/v2');page.get_by_label('API Key',exact=True).fill('second-secret')
  page.get_by_role('button',name='连接',exact=True).click()
  page.wait_for_function("document.querySelector('#chat-model-status').textContent.includes('连接成功')")
@@ -96,18 +105,19 @@ with sync_playwright() as p:
  page.get_by_role('button',name='完成',exact=True).click()
  long_option=next(o['value'] for o in options if o['label'].startswith('long-model'))
  page.get_by_label('模型',exact=True).select_option(long_option)
+ if page.locator('#chat-toggle-sidebar').get_attribute('aria-expanded')=='true':page.locator('#chat-toggle-sidebar').click()
  for theme in ['light','dark']:
   page.evaluate('(theme)=>App.theme.set(theme)',theme)
   for width,height in [(320,740),(390,844),(768,900),(1365,900)]:
    page.set_viewport_size({'width':width,'height':height})
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
-   for sel in ['#chat-profile-select','#chat-effort-select','#chat-send']:
+   for sel in ['#chat-profile-select','#chat-voice']:
     box=page.locator(sel).bounding_box();assert box['x']>=0 and box['x']+box['width']<=width
  page.set_viewport_size({'width':390,'height':844})
- page.get_by_role('button',name='打开历史对话',exact=True).click();page.get_by_role('button',name='设置',exact=True).click()
+ page.locator('#chat-toggle-sidebar').click();open_settings(page)
  assert page.get_by_label('Base URL',exact=True).is_visible()
  page.screenshot(path='/tmp/chat-settings-mobile-v2.png',full_page=True)
- page.get_by_role('button',name='完成',exact=True).click();page.get_by_role('button',name='关闭历史对话',exact=True).click()
+ page.get_by_role('button',name='完成',exact=True).click();page.locator('#chat-toggle-sidebar').click()
  page.screenshot(path='/tmp/chat-picker-mobile.png',full_page=True)
  # Explicit v1 migration: preserve key, thread, selected model, and custom fields.
  old={'v':1,'t':1,'d':{'best':{},'stats':{},'settings':{'selected':'old','profiles':[{'id':'old','name':'旧连接','base':'http://localhost:8092/v1','key':'old-secret','model':'legacy-model','system':'','temperature':'','custom':'keep'}]},'session':{'active':'thread','threads':[{'id':'thread','title':'旧对话','time':1,'draft':'旧草稿','messages':[]}]}}}
@@ -115,7 +125,7 @@ with sync_playwright() as p:
  mp.add_init_script('localStorage.setItem("homepage:e1:app:chat",'+json.dumps(json.dumps(old))+')');mp.goto(BASE+'/home')
  assert mp.locator('#chat-profile-select option:checked').inner_text()=='legacy-model'
  assert mp.locator('#chat-input').input_value()=='旧草稿'
- mp.get_by_label('思考等级',exact=True).select_option('max')
+ set_effort(mp, 'max')
  saved=mp.evaluate('JSON.parse(localStorage.getItem("homepage:e1:app:chat"))')
  assert saved['v']==2 and saved['d']['settings']['profiles'][0]['custom']=='keep'
  assert saved['d']['settings']['profiles'][0]['key']=='old-secret'

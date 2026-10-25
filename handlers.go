@@ -103,7 +103,11 @@ func gameHandler(w http.ResponseWriter, r *http.Request) {
 	p := autoDetectPlatform(r)
 	mismatch := p != PlatformAll && !g.Supports(p)
 	scripts := []string{"/static/js/games/" + g.ID + ".js"}
-	if id == "chess" {
+	if id == "mahjong" {
+		scripts = []string{"/static/js/games/mahjong-engine.js", "/static/js/games/mahjong.js"}
+	} else if id == "doudizhu" {
+		scripts = []string{"/static/js/games/doudizhu-engine.js", "/static/js/games/doudizhu-match.js", "/static/js/games/doudizhu-audio.js", "/static/js/games/doudizhu.js"}
+	} else if id == "chess" {
 		scripts = []string{"/static/vendor/chess/chess.js", "/static/js/games/chess-engine.js", "/static/js/games/chess.js"}
 	} else if id == "gomoku" {
 		scripts = []string{"/static/js/games/gomoku-engine.js", "/static/js/games/gomoku-ai.js", "/static/js/games/gomoku.js"}

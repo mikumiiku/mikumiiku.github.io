@@ -2,6 +2,7 @@ const {endpoint, models, complete} = await import('./chat-client.js'+new URL(imp
 const M = window.App, $ = id => document.getElementById('chat-' + id);
 const loaded = M.store.load('app','chat');
 let data = loaded.data, controller = null, modelController = null, pending = false, follow = true;
+let speech = null, speechEpoch = 0;
 let editing = '', dirty = false, conflict = loaded.fromFuture, writeTimer = null, confirmAction = null, returnFocus = null;
 const app = document.querySelector('.chat-app'), scroll = $('scroll');
 const icon = name => '<i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/'+name+'.svg)" aria-hidden="true"></i>';
@@ -29,7 +30,12 @@ function ensureThread(){
 function history(){
   const nav=$('history');nav.replaceChildren();
   if(!data.session.threads.length){const p=document.createElement('p');p.className='chat-history-empty';p.innerHTML=icon('chat-left-text')+'<span>暂无对话记录</span><span>开始新对话，记录会显示在这里。</span>';nav.append(p);}
-  data.session.threads.forEach(t=>{
+  const query=$('search').value.trim().toLocaleLowerCase();
+  $('search-clear').hidden=!$('search').value;
+  const threads=data.session.threads.filter(t=>!query||t.title.toLocaleLowerCase().includes(query)||t.messages.some(m=>m.content.toLocaleLowerCase().includes(query))).sort((a,b)=>b.time-a.time);
+  $('history-count').textContent=String(threads.length);
+  if(query&&!threads.length){const p=document.createElement('p');p.className='chat-history-empty';p.textContent='没有找到相关对话，试试其他关键词。';nav.append(p);}
+  threads.forEach(t=>{
     const row=document.createElement('div');row.className='chat-history-row'+(t.id===data.session.active?' active':'');
     const b=document.createElement('button');b.type='button';b.className='chat-history-name';b.textContent=t.title;b.title=t.title;b.setAttribute('aria-current',String(t.id===data.session.active));
     b.onclick=()=>{if(!usable())return;stop();data.session.active=t.id;save();render();closeHistory();$('input').focus();};
@@ -96,14 +102,23 @@ function syncScroll(){
     $('jump').hidden=atBottom()||!active()?.messages.length;
   });
 }
+// 空态与对话态之间只补间输入框位移，布局本身即时切换，避免过渡中重排消息。
+function syncEmptyState(){
+  const has=!!active()?.messages.length;
+  if(has===app.classList.contains('has-messages'))return;
+  const wrap=document.querySelector('.chat-compose-wrap');
+  const before=wrap.getBoundingClientRect().top;
+  app.classList.toggle('has-messages',has);
+  resizeInput();
+  const shift=wrap.getBoundingClientRect().top-before;
+  if(shift&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    wrap.animate([{transform:'translateY('+(-shift)+'px)'},{transform:'none'}],{duration:280,easing:'cubic-bezier(.4,0,.2,1)'});
+}
 function messages(){
   const thread=active(),container=$('messages');
   const threadID=thread?.id||'';
   if(renderedThread!==threadID){container.replaceChildren();renderedThread=threadID;follow=true;}
-  $('welcome').hidden=!!thread?.messages.length;
-  const hadMessages=app.classList.contains('has-messages');
-  app.classList.toggle('has-messages',!!thread?.messages.length);
-  if(hadMessages!==app.classList.contains('has-messages'))resizeInput();
+  syncEmptyState();
   const existing=new Map([...container.children].map(node=>[node.dataset.message,node]));
   thread?.messages.forEach((m,i)=>{
     let node=existing.get(m.id);existing.delete(m.id);
@@ -133,12 +148,13 @@ function render(){
   $('error').hidden=true;status('');busyUI();
 }
 function busyUI(){
-  $('send').hidden=pending;$('stop').hidden=!pending;$('send').disabled=!$('input').value.trim()||conflict;
+  $('compose-settings').disabled=pending;
+  $('send').hidden=pending||!$('input').value.trim();$('voice').hidden=pending||!!$('input').value.trim();$('stop').hidden=!pending;$('send').disabled=!$('input').value.trim()||conflict;
   $('profile-select').disabled=pending||conflict;$('effort-select').disabled=pending||conflict||!profile();$('sidebar-settings').disabled=pending;
   $('messages').setAttribute('aria-busy',String(pending));
 }
 function resizeInput(){const t=$('input');t.style.height='0px';t.style.height=Math.min(140,Math.max(28,t.scrollHeight))+'px';syncScroll();}
-function stop(){if(controller)controller.abort();}
+function stop(){if(controller)controller.abort();speechEpoch++;speech?.abort();speech=null;}
 async function send(retry=false){
   if(pending||!usable())return;
   const p=profile();if(!p){openSettings();return;}
@@ -185,7 +201,8 @@ async function send(retry=false){
     profileOptions();busyUI();
   }
 }
-function closeHistory(){app.classList.remove('history-open');$('open-history').setAttribute('aria-expanded','false');}
+function openHistory(){app.classList.add('history-open');$('toggle-sidebar').setAttribute('aria-expanded','true');}
+function closeHistory(){app.classList.remove('history-open');$('toggle-sidebar').setAttribute('aria-expanded','false');}
 function confirm(title,text,label,action){
   if(!usable())return;
   returnFocus=document.activeElement;confirmAction=action;$('confirm-title').textContent=title;$('confirm-text').textContent=text;$('confirm-yes').textContent=label;$('confirm').showModal();$('confirm-no').focus();
@@ -342,7 +359,6 @@ $('effort-select').onchange=e=>{
 $('input').addEventListener('input',()=>{if(!usable())return;ensureThread().draft=$('input').value;scheduleSave();resizeInput();busyUI();});
 $('input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send();}});
 $('compose').onsubmit=e=>{e.preventDefault();send();};$('stop').onclick=stop;$('retry').onclick=()=>send(true);
-document.querySelectorAll('[data-prompt]').forEach(b=>b.onclick=()=>{$('input').value=b.dataset.prompt;$('input').dispatchEvent(new Event('input'));$('input').focus();});
 scroll.addEventListener('scroll',()=>{
   const top=scroll.scrollTop;
   if(atBottom())follow=true;
@@ -358,8 +374,38 @@ scroll.addEventListener('keydown',e=>{if(['ArrowUp','PageUp','Home'].includes(e.
 $('jump').onclick=()=>{follow=true;syncScroll();};
 new ResizeObserver(()=>syncScroll()).observe(scroll);
 $('messages').addEventListener('toggle',e=>{if(e.target.matches('.chat-reasoning')){follow=false;syncScroll();}},true);
-$('open-history').onclick=()=>{app.classList.add('history-open');$('open-history').setAttribute('aria-expanded','true');$('close-history').focus();};
-$('close-history').onclick=()=>{closeHistory();$('open-history').focus();};
+$('search').addEventListener('input',e=>{if(!e.isComposing)history();});
+$('search').addEventListener('compositionend',history);
+$('search-clear').onclick=()=>{$('search').value='';history();$('search').focus();};
+$('compose-settings').onclick=()=>{$('add').open=false;openSettings();if($('settings').open)settingsOpener=$('add').querySelector('summary');};
+$('theme-slot').append(document.getElementById('theme-toggle'));
+$('effort-slot').append($('effort-picker'));
+$('toggle-sidebar').onclick=()=>{if(app.classList.contains('history-open'))closeHistory();else openHistory();};
+$('attach').onclick=()=>{if(usable())$('attachment').click();};
+$('attachment').onchange=async e=>{
+ const file=e.target.files[0],threadID=data.session.active;e.target.value='';if(!file||!usable())return;
+ if(file.size>200000){notice('请选择小于 200 KB 的文本文件。');return;}
+ try{const text=await file.text();if(!usable())return;if(threadID!==data.session.active){notice('当前对话已切换，请重新添加文件。');return;}if(text.includes('\0'))throw new Error('请选择纯文本文件。');const content=$('input').value+'\n'+file.name+'\n'+text;if(content.length>100000)throw new Error('添加后超过消息长度限制，请缩短文本。');$('input').value=content.trimStart();$('input').dispatchEvent(new Event('input'));$('add').open=false;$('input').focus();}catch(e){notice(e.message||'无法读取文件，请重试。');}
+};
+// Never use a speech service: only explicitly on-device recognition is eligible.
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+$('voice').onclick=async()=>{
+ if(!usable()||pending)return;
+ const epoch=++speechEpoch,threadID=data.session.active;
+ if(!Recognition||typeof Recognition.available!=='function'||!('processLocally' in Recognition.prototype)){notice('此浏览器不支持设备端语音识别，请使用键盘语音输入。');return;}
+ try{
+  const availability=await Recognition.available({langs:['zh-CN'],processLocally:true});
+  if(epoch!==speechEpoch||pending||!usable())return;
+  if(availability!=='available'){notice('设备端中文语音包不可用，请使用键盘语音输入。');return;}
+  const recognition=new Recognition();speech=recognition;recognition.lang='zh-CN';recognition.processLocally=true;
+  recognition.onresult=e=>{if(epoch!==speechEpoch||threadID!==data.session.active||!usable()||pending)return;$('input').value=($('input').value+e.results[0][0].transcript).slice(0,100000);$('input').dispatchEvent(new Event('input'));$('input').focus();};
+  recognition.onerror=()=>{notice('语音输入未完成，请检查麦克风权限后重试。');};
+  recognition.onend=()=>{if(speech===recognition)speech=null;$('voice').disabled=false;$('voice').setAttribute('aria-label','语音输入');};
+  recognition.start();$('voice').disabled=true;$('voice').setAttribute('aria-label','正在聆听');
+ }catch{notice('无法启动设备端语音输入，请使用键盘输入。');}
+};
+document.addEventListener('click',e=>{if(!$('add').contains(e.target))$('add').open=false;});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('add').open){$('add').open=false;$('add').querySelector('summary').focus();}else if(app.classList.contains('history-open')&&!document.querySelector('dialog[open]')){closeHistory();$('toggle-sidebar').focus();}}});
 $('export').onclick=()=>{
   // Export conversations only: connection URLs and credentials never enter this file.
   const content=JSON.stringify({format:'homepage-chat',version:1,threads:data.session.threads},null,2);

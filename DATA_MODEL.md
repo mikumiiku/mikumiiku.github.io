@@ -162,3 +162,25 @@ app:chat v1 → v2：每个连接新增 models（从 /models 获取、去重排�
 
 键 `homepage:e1:chess:main`。`best: {wins}` 为人机累计获胜次数；`stats: {games,wins,draws}` 为完成局数、人机获胜局数与所有模式和局数。`settings: {mode,level,color}`，mode=ai/local，level=easy/normal/hard，color=w/b；默认 ai/normal/w。`session` 为 null 或 `{settings,moves,result,settled}`，settings 保存本局设置快照，moves 为从初始局面开始的 SAN 字符串数组。result 为 null 或 `{winner,reason}`，winner=w/b/null，reason 为将死、逼和、子力不足、三次重复局面、五十回合规则或认输。settled 与终局结果同次保存，防止刷新重复计数。
 恢复时由棋谱重放校验，拒绝非法棋谱及不一致结果。悔棋截短棋谱再保存；人机撤回玩家一手及电脑回应，双人撤回一手，终局不能悔棋。不保存派生棋盘、翻转与查看棋谱位置。保留未知字段；损坏/未来存档不写回并提供原文件导出，跨标签页变更冻结操作。隐私模式退化内存时明确提示。
+
+## 斗地主 `doudizhu:main` v4
+
+- v4 新增 `round.auction: {start, actions:[{player,take}]}`、`bidMultiplier`，phase 增加 bidding。随机首家，三家各选择一次，最后抢者成为地主，每次抢使 bidMultiplier ×2；全不抢重新发牌，余额、局数及明牌开局选择保留。抢地主期间 landlord=null，三家各 17 张，底牌独立；确定后底牌才加入地主手牌。恢复校验选择顺序、倍率、地主归属及完整牌组。v3→v4 的已有牌局设置 auction=null、bidMultiplier=1，不插入抢地主或追溯计分。计分公共倍率增加乘 bidMultiplier。
+
+- `best: {streak}`：最佳连胜。
+- `stats: {games, wins, streak, points}`：完成局数、获胜局数、当前连胜和累计积分。
+- `settings: {level, music, sound}`：level 为 `easy / normal / hard`，新局生效；music/sound 为独立布尔开关，默认开启，即时生效。v1→v2 迁移补入两个开关，保留旧战绩及正在进行的对局。
+- `session`：null 或 `{balance, rounds, round}`，初始 balance=3000、rounds=0。round 保存 `{level, hands, bottom, landlord, turn, last, target, passes, played, labels, history, counts, multiplier, winner, spring, phase, doubles, reveals, settlement}`。牌为 0–53 的唯一整数；history 为 `{player,cards}` 序列。phase 为 prepare/playing/result/failed，准备期间不得出牌；doubles 每席 1/2，reveals 每席 1/2，玩家可在发牌前选 5。multiplier 只记录炸弹/火箭/春天，公共倍率另乘 max(reveals)。settlement 为 `{before, after, delta, nominal}`；扣分最多为余额，零分进入 failed，不能直接下一局。
+- v2→v3 保留旧牌局和战绩，以 3000 分接续；进行中的旧局不加倍、不明牌。已完成旧局标记 settlement.legacy，不追溯加扣分。重新开始仅清空本轮进度，保留累计战绩。
+- 所有动作在浏览器校验并落盘。恢复时重建初始发牌并重放 history，校验剩余牌、轮次、胜负和倍率；完成对局在同一次存档中保存战绩及 winner，刷新不重复结算。
+- AI Worker 只接收本方手牌、公共出牌历史、角色、上手牌、剩余张数及明确公开的明牌，不接收对手暗牌。跨标签页冲突停止推进与写入，损坏和未来版本不自动覆盖。
+
+
+## 四川麻将 `mahjong:main` v1
+
+- `best: {score}`：单局最高净得分，初始 0，只增不减。
+- `stats: {games,wins,points}`：已完成局数、玩家胡牌局数、累计净得分；wins 表示胡牌，未必本局净盈利。积分允许负数，纯本地成绩。
+- `settings: {exchange,cap,selfDraw,transfer,extra,menqing,zhongzhang,tiandi}`：换三张、封顶番数、自摸 fan/point、呼叫转移、幺九将对、门清、中张、天地胡。默认 true/4/fan/true/false/false/false/false。下一局生效。
+- `session: null | {seed,rules,dealer,actions,settled}`：32 位无符号洗牌种子、开局规则快照、庄家座位 0–3、顺序动作、是否计入统计。手牌、牌墙、积分、响应顺序、杠款与结算都从种子和动作重建，不另存派生副本。动作按规则状态机逐项验证，拒绝非法或超过 1000 条的记录，不接受进行中却已 settled 的存档。
+
+每次合法动作与终局统计写入同一个信封，settled 阻止刷新重复记账。支持保存换三张、定缺、多家响应中间状态。新一局替换 session，保留累计统计；放弃未完成局先确认，不计战绩。未来版本或损坏存档冻结写入，可导出原字符串，或选择不写盘的临时游戏；另一标签页更新通过 storage 事件和写前比较暂停，要求加载最新进度。存储不可用时保留内存对局并说明，配额不足显示保存失败。

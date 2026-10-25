@@ -27,6 +27,7 @@ with sync_playwright() as p:
  ctx.add_init_script('if(!localStorage.getItem("homepage:e1:app:chat"))localStorage.setItem("homepage:e1:app:chat",'+json.dumps(json.dumps(data))+');')
  page=ctx.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  page.goto(BASE+'/home');page.wait_for_function("document.querySelectorAll('.chat-message').length===2")
+ assert page.locator('.chat-message').first.evaluate("(e)=>getComputedStyle(e).animationName")=='chatMessageIn', 'Messages fade in'
  page.wait_for_timeout(150)
  scroll=page.locator('#chat-scroll')
  assert scroll.evaluate('(e)=>e.scrollHeight<=e.clientHeight+1'),'A short exchange should not require scrolling'
@@ -64,7 +65,7 @@ with sync_playwright() as p:
    box=page.locator('#chat-compose').bounding_box();assert box['y']+box['height']<=h
    assert scroll.bounding_box()['height']>200
  page.screenshot(path='/tmp/chat-reviewed-mobile.png',full_page=True)
- page.get_by_role('button',name='打开历史对话',exact=True).click();page.get_by_role('button',name='设置',exact=True).click()
+ page.locator('#chat-toggle-sidebar').click();page.get_by_role('button',name='设置',exact=True).click()
  page.locator('#chat-preferences summary').click()
  done=page.get_by_role('button',name='完成',exact=True).bounding_box()
  assert done['y']+done['height']<568,'Completion button must remain visible in a long settings form'
@@ -72,12 +73,12 @@ with sync_playwright() as p:
  assert page.get_by_role('button',name='关闭设置',exact=True).is_visible()
  page.screenshot(path='/tmp/chat-reviewed-settings-mobile.png',full_page=True)
  page.get_by_role('button',name='完成',exact=True).click()
- page.get_by_role('button',name='关闭历史对话',exact=True).click()
- page.get_by_role('button',name='打开历史对话',exact=True).click()
+ page.locator('#chat-toggle-sidebar').click()
+ page.locator('#chat-toggle-sidebar').click()
  page.get_by_role('button',name='新建对话',exact=True).click()
  assert page.locator('#chat-jump').is_hidden()
  assert page.locator('#chat-status').inner_text()==''
- assert page.get_by_role('heading',name='有什么想聊的？').is_visible()
+ assert page.locator('#chat-compose').is_visible() and page.locator('.chat-welcome, #chat-greeting').count()==0
  assert not errors,errors
  print('PASS: short reply visible, aligned widths, compact input, stable message nodes, reasoning focus/open state, manual scroll retention, jump/follow to completion, input growth, themes/narrow screens, fixed settings actions, new-chat reset')
  b.close()

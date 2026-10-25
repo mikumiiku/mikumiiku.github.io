@@ -18,6 +18,17 @@
 }
 
 :root {
+  /* 四川麻将：绒面牌桌、黄铜桌心与实体牌。 */
+  --mj-room: #172b2b; --mj-felt: #245953; --mj-felt-light: #37746a; --mj-felt-deep: #153e3b;
+  --mj-rail: #382c27; --mj-rail-light: #74604a; --mj-gold: #dfbd78; --mj-gold-deep: #80613a;
+  --mj-paper: #fffdf0; --mj-edge: #c8c6b0; --mj-tile-back: #a86d33; --mj-tile-back-light: #d4a562;
+  --mj-text: #f4f0df; --mj-muted: #bdcfc3; --mj-panel: #182e2b; --mj-panel-deep: #10211f;
+  --mj-shadow: #06171399; --mj-glow: #f4d89150; --mj-alert: #a94135; --mj-on-gold: #35281b;
+
+  --dd-table: #78ad91; --dd-table-center: #a0c3a5; --dd-surround: #d4ddc5; --dd-trim: #d7b563; --dd-motif: #305e46; --dd-paper: #fffdf2; --dd-ink: #172921;
+  --dd-edge: #172921; --dd-red: #bb342d; --dd-yellow: #f5cf4c;
+  --dd-blue: #c1d8ed; --dd-muted: #172f20; --dd-shadow: #172921;
+
   /* —— 画作取色：亮色《撑伞的女人》——
      直接取样自 monet-meadow.png 的主色：天空 #73a8e5、云 #cccfd5/#e1dcd4、
      草地 #adab71、深绿阴影 #385b42。刻意避开 #F4F1EA 那类"AI 奶油纸"。 */
@@ -117,6 +128,12 @@
    高光 #c8c7d4）与最饱和色相簇（蓝 205° 占 68%、青绿 188° 占 25%）。
    墨色偏紫、强调色偏青，与亮色的绿黑／钴蓝是两间房，不是同一套色的明暗反转。 */
 html[data-theme="dark"] {
+  --mj-room: #0a1720; --mj-felt: #173f49; --mj-felt-light: #245966; --mj-felt-deep: #102d36;
+  --mj-rail: #231f25; --mj-rail-light: #514856; --mj-gold: #d4b887; --mj-gold-deep: #776241;
+  --mj-paper: #eeeee3; --mj-edge: #a7b4ad; --mj-tile-back: #7b664d; --mj-tile-back-light: #b5986b;
+  --mj-text: #eae9e0; --mj-muted: #a9c0c9; --mj-panel: #102b35; --mj-panel-deep: #0b1b23;
+  --mj-shadow: #020c1499; --mj-glow: #dfbf7a40; --mj-alert: #b74e42; --mj-on-gold: #29241f;
+
   --wall: #131b20;
   --deep: #0e1519;
   --card: #1e2b33;
@@ -623,4 +640,10 @@ html.theme-changing::view-transition-new(root) {
 @keyframes theme-arrive { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   html.theme-changing::view-transition-new(root) { animation: none; }
+}
+
+html[data-theme="dark"] {
+  --dd-table: #164237; --dd-table-center: #295548; --dd-surround: #102b25; --dd-trim: #bc9b52; --dd-motif: #93b493; --dd-paper: #eeeede; --dd-ink: #172921;
+  --dd-edge: #adc6b5; --dd-red: #b82d28; --dd-yellow: #ebc24a;
+  --dd-blue: #a9c5e1; --dd-muted: #b6cabb; --dd-shadow: #101e18;
 }

@@ -11,6 +11,23 @@
   'use strict';
   var D = M.store.defineSlot;
 
+  D('mahjong', 'main', {
+    version: 1,
+    defaults: function () { return { best: { score: 0 }, stats: { games: 0, wins: 0, points: 0 }, settings: { exchange: true, cap: 4, selfDraw: 'fan', transfer: true, extra: false, menqing: false, zhongzhang: false, tiandi: false }, session: null }; },
+    bestText: function (b) { return b && b.score > 0 ? '单局最高 ' + b.score + ' 分' : null; }
+  });
+
+  D('doudizhu', 'main', {
+    version: 4,
+    migrations: {1: function (d) { d.settings.music = true; d.settings.sound = true; return d; }, 2: function (d) {
+      const s=d.session;
+      if(s){s.level=s.level||d.settings.level;s.phase=s.winner===null?'playing':'result';s.doubles=[1,1,1];s.reveals=[1,1,1];s.settlement=s.winner===null?null:{before:3000,after:3000,delta:0,nominal:0,legacy:true};}
+      d.session={balance:3000,rounds:0,round:s};return d;
+    }, 3: function(d) {if(d.session&&d.session.round){d.session.round.auction=null;d.session.round.bidMultiplier=1;}return d;}},
+    defaults: function () { return {best: {streak: 0}, stats: {games: 0, wins: 0, streak: 0, points: 0}, settings: {level: 'normal', music: true, sound: true}, session: null}; },
+    bestText: function (b) { return b && b.streak > 0 ? '最佳 ' + b.streak + ' 连胜' : null; }
+  });
+
   D('chess', 'main', {
     version: 1,
     defaults: function () { return { best: { wins: 0 }, stats: { games: 0, wins: 0, draws: 0 }, settings: { mode: 'ai', level: 'normal', color: 'w' }, session: null }; },

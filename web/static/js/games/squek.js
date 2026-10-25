@@ -1000,7 +1000,11 @@
     sprite = document.createElement('canvas');
     sprite.width = Math.max(1, Math.round(px * ART_RATIO * dpr));
     sprite.height = Math.max(1, Math.round(px * dpr));
-    sprite.getContext('2d').drawImage(ART[kind], 0, 0, sprite.width, sprite.height);
+    var c = sprite.getContext('2d');
+    // SVG 只有透明底图案；把浅色牌底一起缓存，保证暗色棋盘上的字样清晰。
+    c.fillStyle = P.face;
+    c.fillRect(0, 0, sprite.width, sprite.height);
+    c.drawImage(ART[kind], 0, 0, sprite.width, sprite.height);
     ART_SPRITES[key] = sprite;
     return sprite;
   }
@@ -1560,6 +1564,9 @@
   readPalette();
   window.addEventListener('themechange', function () {
     readPalette();
+    ART_SPRITES = {};
+    barSig = '';
+    renderBar(true);
     buildBackground(cell * W, cell * H);
     draw(1);
   });

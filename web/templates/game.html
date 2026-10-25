@@ -1,4 +1,4 @@
-{{define "extra_head"}}{{if eq .Game.ID "chess"}}<link rel="stylesheet" href="/static/css/chess.css?v={{.Ver}}">{{end}}{{if eq .Game.ID "gomoku"}}<link rel="stylesheet" href="/static/css/gomoku.css?v={{.Ver}}">{{else if eq .Game.ID "go"}}<link rel="stylesheet" href="/static/css/go.css?v={{.Ver}}">{{else if eq .Game.ID "squek"}}<link rel="stylesheet" href="/static/css/squek.css?v={{.Ver}}">{{end}}<link rel="stylesheet" href="/static/css/games.css?v={{.Ver}}">{{if eq .Game.ID "sandstrike"}}<link rel="stylesheet" href="/static/css/sandstrike.css?v={{.Ver}}">{{end}}<link rel="stylesheet" href="/static/css/game-ui.css?v={{.Ver}}">{{end}}
+{{define "extra_head"}}{{if eq .Game.ID "mahjong"}}<link rel="stylesheet" href="/static/css/mahjong.css?v={{.Ver}}">{{end}}{{if eq .Game.ID "doudizhu"}}<link rel="stylesheet" href="/static/css/doudizhu.css?v={{.Ver}}">{{end}}{{if eq .Game.ID "chess"}}<link rel="stylesheet" href="/static/css/chess.css?v={{.Ver}}">{{end}}{{if eq .Game.ID "gomoku"}}<link rel="stylesheet" href="/static/css/gomoku.css?v={{.Ver}}">{{else if eq .Game.ID "go"}}<link rel="stylesheet" href="/static/css/go.css?v={{.Ver}}">{{else if eq .Game.ID "squek"}}<link rel="stylesheet" href="/static/css/squek.css?v={{.Ver}}">{{end}}<link rel="stylesheet" href="/static/css/games.css?v={{.Ver}}">{{if eq .Game.ID "sandstrike"}}<link rel="stylesheet" href="/static/css/sandstrike.css?v={{.Ver}}">{{end}}<link rel="stylesheet" href="/static/css/game-ui.css?v={{.Ver}}">{{end}}
 
 {{define "content"}}
 <div class="game-shell">
@@ -22,4 +22,4 @@
 
 {{define "page_scripts"}}
 {{range .Scripts}}<script src="{{.}}?v={{$.Ver}}"></script>
-{{end}}<script src="/static/js/core/game-ui.js?v={{.Ver}}"></script>{{end}}
+{{end}}{{if and (ne .Game.ID "doudizhu") (ne .Game.ID "mahjong")}}<script src="/static/js/core/game-ui.js?v={{.Ver}}"></script>{{end}}{{end}}

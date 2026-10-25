@@ -3,31 +3,32 @@
 <section class="chat-app" aria-label="AI 对话">
   <h1 class="chat-sr">AI 对话</h1>
   <aside class="chat-sidebar" id="chat-sidebar">
-    <div class="chat-sidebar-head"><h2>AI 对话</h2><button class="chat-icon chat-mobile" id="chat-close-history" type="button" aria-label="关闭历史对话"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/x-lg.svg)" aria-hidden="true"></i></button></div>
+    <div class="chat-sidebar-inner">
+    <div class="chat-sidebar-head"><h2>AI 对话</h2></div>
     <button class="btn primary chat-new" id="chat-new" type="button"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/plus.svg)" aria-hidden="true"></i>新建对话</button>
-    <p class="chat-list-label">最近对话</p>
+    <div class="chat-search"><label class="chat-sr" for="chat-search">搜索对话</label><input id="chat-search" type="search" placeholder="搜索对话" autocomplete="off"><button class="chat-icon" id="chat-search-clear" type="button" aria-label="清除搜索" hidden><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/x-lg.svg)" aria-hidden="true"></i></button></div>
+    <p class="chat-list-label">最近对话<span id="chat-history-count"></span></p>
     <nav id="chat-history" class="chat-history" aria-label="历史对话"></nav>
-    <div class="chat-sidebar-foot"><button class="chat-text chat-settings-link" id="chat-sidebar-settings" type="button"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/gear.svg)" aria-hidden="true"></i>设置</button></div>
+    <div class="chat-sidebar-foot"><button class="chat-icon" id="chat-sidebar-settings" type="button" aria-label="设置" title="设置"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/gear.svg)" aria-hidden="true"></i></button></div>
+    </div>
   </aside>
   <div class="chat-main">
     <header class="chat-topbar">
-      <button class="chat-icon chat-mobile" id="chat-open-history" type="button" aria-label="打开历史对话" aria-controls="chat-sidebar" aria-expanded="false"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/list.svg)" aria-hidden="true"></i></button>
-      <div class="chat-top-title"><strong id="chat-title">新对话</strong><span id="chat-provider-label">尚未配置模型</span></div>
-
+      <button class="chat-icon" id="chat-toggle-sidebar" type="button" aria-label="切换侧栏" title="切换侧栏" aria-controls="chat-sidebar" aria-expanded="false"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/layout-sidebar.svg)" aria-hidden="true"></i></button><div class="chat-top-title"><strong id="chat-title">新对话</strong><span id="chat-provider-label">尚未配置模型</span></div>
+      <span id="chat-theme-slot"></span><a class="chat-icon" href="/" aria-label="关闭聊天并返回主页" title="关闭聊天并返回主页"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/x-lg.svg)" aria-hidden="true"></i></a>
     </header>
     <p id="chat-storage-error" class="chat-alert" role="alert" hidden></p>
     <div class="chat-scroll" id="chat-scroll" tabindex="0" aria-label="消息阅读区">
-      <div class="chat-welcome" id="chat-welcome"><i class="ti chat-welcome-icon" style="--icon:url(/static/vendor/bootstrap-icons/chat-left-text.svg)" aria-hidden="true"></i><h2>有什么想聊的？</h2><p>随时提问、交流想法，开始一段对话。</p></div>
       <div class="chat-messages" id="chat-messages" aria-label="对话内容"></div>
     </div>
     <div class="chat-compose-wrap">
       <div id="chat-error" class="chat-alert" role="alert" hidden><span></span><button id="chat-retry" class="chat-text" type="button">重试回复</button></div>
       <button id="chat-jump" class="chat-text chat-jump" type="button" hidden aria-label="回到最新回复"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/chevron-down.svg)" aria-hidden="true"></i>最新回复</button>
       <form id="chat-compose" class="chat-compose" novalidate>
-        <label class="chat-sr" for="chat-input">消息内容</label><textarea class="resize-none" id="chat-input" rows="1" maxlength="100000" placeholder="输入消息…" aria-describedby="chat-compose-hint"></textarea>
-        <div class="chat-compose-bottom"><div class="chat-compose-tools"><label class="chat-model-picker"><span class="chat-sr">模型</span><select id="chat-profile-select" aria-label="模型"><option value="">选择模型</option></select></label><label class="chat-effort-picker"><span class="chat-sr">思考等级</span><select id="chat-effort-select" aria-label="思考等级" title="模型不支持所选等级时，请选择默认"><option value="">默认</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label></div><button id="chat-send" class="btn primary" type="submit">发送<i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/send.svg)" aria-hidden="true"></i></button><button id="chat-stop" class="btn" type="button" hidden>停止生成<i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/stop-fill.svg)" aria-hidden="true"></i></button></div>
+        <label class="chat-sr" for="chat-input">消息内容</label><textarea class="resize-none" id="chat-input" rows="1" maxlength="100000" placeholder="今天有什么我能帮你的？" aria-describedby="chat-compose-hint"></textarea>
+        <div class="chat-compose-bottom"><details class="chat-add" id="chat-add"><summary class="chat-icon" aria-label="添加内容" title="添加内容"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/plus.svg)" aria-hidden="true"></i></summary><div class="chat-add-menu"><button class="chat-text" id="chat-attach" type="button">添加文本文件</button><button class="chat-text" id="chat-compose-settings" type="button">模型与思考设置</button></div></details><input id="chat-attachment" type="file" accept=".txt,.md,.csv,.json,.js,.py,.go,.html,.css,.xml,.log" hidden><div class="chat-compose-tools"><label class="chat-model-picker"><span class="chat-sr">模型</span><select id="chat-profile-select" aria-label="模型"><option value="">选择模型</option></select></label><label class="chat-effort-picker" id="chat-effort-picker"><span class="chat-sr">思考等级</span><select id="chat-effort-select" aria-label="思考等级" title="模型不支持所选等级时，请选择默认"><option value="">默认</option><option>low</option><option>medium</option><option>high</option><option>xhigh</option><option>max</option></select></label></div><button class="chat-icon" id="chat-voice" type="button" aria-label="语音输入" title="语音输入"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/mic.svg)" aria-hidden="true"></i></button><button id="chat-send" class="btn primary" type="submit">发送<i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/send.svg)" aria-hidden="true"></i></button><button id="chat-stop" class="btn" type="button" hidden>停止生成<i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/stop-fill.svg)" aria-hidden="true"></i></button></div>
       </form>
-      <div class="chat-compose-hint" id="chat-compose-hint"><span id="chat-status" class="chat-sr" role="status" aria-live="polite"></span><span class="chat-shortcut">Enter 发送 · Shift + Enter 换行</span></div>
+      <div class="chat-compose-hint" id="chat-compose-hint"><span id="chat-status" class="chat-sr" role="status" aria-live="polite"></span></div>
     </div>
   </div>
 </section>
@@ -48,10 +49,11 @@
     <details class="chat-settings-section chat-preferences" id="chat-preferences"><summary>对话偏好<span>连接名称、系统提示词与温度</span></summary>
       <label for="chat-config-name">连接名称（可选）</label><input id="chat-config-name" maxlength="60" placeholder="默认使用服务商域名">
       <label for="chat-config-system">系统提示词</label><textarea class="resize-none" id="chat-config-system" rows="3" maxlength="20000" placeholder="例如：请用简洁的中文回答。"></textarea>
-      <div class="chat-preference-row"><div><label for="chat-config-temp">温度（可选）</label><input id="chat-config-temp" type="number" min="0" max="2" step="0.1" placeholder="使用模型默认值"></div><p>思考等级在聊天输入框下方切换。服务商支持的等级可能因模型而异。</p></div>
+      <div class="chat-preference-row"><div><label for="chat-config-temp">温度（可选）</label><input id="chat-config-temp" type="number" min="0" max="2" step="0.1" placeholder="使用模型默认值"></div><p>服务商支持的思考等级可能因模型而异。</p></div>
       <button class="btn" id="chat-save-preferences" type="button">保存设置</button>
     </details>
   </form>
+  <div id="chat-effort-slot" class="chat-settings-section"><label for="chat-effort-select">思考等级</label><p class="chat-field-help">应用于当前聊天使用的模型，修改后立即保存。</p></div>
   <section class="chat-settings-section chat-backup" aria-labelledby="chat-backup-title"><div><h3 id="chat-backup-title">对话备份</h3><p>导出只包含对话，不包含地址和密钥。</p></div><div class="chat-backup-actions"><button class="btn" id="chat-export" type="button"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/download.svg)" aria-hidden="true"></i>导出对话</button><button class="btn" id="chat-import" type="button"><i class="ti" style="--icon:url(/static/vendor/bootstrap-icons/upload.svg)" aria-hidden="true"></i>导入对话</button><input id="chat-import-file" type="file" accept=".json,application/json" hidden></div></section>
   </div>
   <div class="chat-settings-footer"><span>设置与对话仅存本机</span><button id="chat-settings-cancel" class="btn" type="button">完成</button></div>
