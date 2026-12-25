@@ -4,7 +4,7 @@
   var source = new URL(document.currentScript.src), workerURL = new URL('connect6-worker.js' + source.search, source);
   var key = M.store.PREFIX + 'connect6:main', data, session, state, readonly = false, conflict = false;
   var worker = null, cancelFallback = null, watchdog = null, stepTimer = null, request = 0, busy = '';
-  var preview = -1, hints = [], cursor = 180, review = null, animatedIndex = -1, winAnimatedKey = '';
+  var preview = -1, hints = [], cursor = 180, review = null, animatedIndex = -1, winAnimatedKey = '', activeTab = 'setup';
   var rawBefore = null, focusBefore = null, mounted = false;
   var names = { noob: '菜', medium: '中等马', god: '神' };
   var STAR_POINTS = new Set([60, 66, 72, 174, 180, 186, 288, 294, 300]);
@@ -33,47 +33,193 @@
           <div class="c6-board-controls" id="c6-board-controls" hidden><button class="btn" id="c6-cancel-preview" type="button">取消选择</button><button class="btn primary" id="c6-confirm" type="button">确认落子</button></div>
           <div class="c6-review" id="c6-review-controls" hidden><button class="btn" data-review="first" type="button">开局</button><button class="btn" data-review="prev" type="button">上一步</button><span id="c6-review-count"></span><button class="btn" data-review="next" type="button">下一步</button><button class="btn" data-review="last" type="button">末手</button><button class="btn" data-review="exit" type="button">结束复盘</button></div>
         </div>
-        <aside class="c6-controls c6-side" aria-label="对局操作与新局设置">
-          <section class="c6-session-actions"><h3>本局操作</h3><div class="c6-actions"><button class="btn" id="c6-undo" type="button">悔棋</button><button class="btn" id="c6-hint" type="button">提示一步</button><button class="btn" id="c6-review" type="button" hidden>复盘本局</button></div></section>
-          <section class="c6-new-settings"><h3>新局设置</h3><div class="c6-new-fields">
-            <label for="c6-mode">对战方式</label><select id="c6-mode"><option value="ai">人机对战</option><option value="local">同屏双人</option></select>
-            <div class="c6-ai-settings">
-              <label for="c6-level">电脑难度</label><select id="c6-level"><option value="noob">菜</option><option value="medium">中等马</option><option value="god">神</option></select>
-              <label for="c6-color">我的执棋</label><select id="c6-color"><option value="black">黑棋先手</option><option value="white">白棋后手</option><option value="random">随机执棋</option></select>
+        <aside class="c6-controls" aria-label="对局控制与难度设置">
+          <section class="c6-panel-block c6-session-actions">
+            <div class="c6-block-head"><h3 class="c6-block-title">本局操作</h3></div>
+            <div class="c6-actions">
+              <button class="btn" id="c6-undo" type="button">悔棋</button>
+              <button class="btn" id="c6-hint" type="button">提示一步</button>
+              <button class="btn" id="c6-review" type="button" hidden>复盘本局</button>
             </div>
-          </div><p class="c6-small">更改选项后，开始新局生效</p><button class="btn primary c6-new" id="c6-new" type="button">开始新局</button></section>
+          </section>
+          <section class="c6-panel-block">
+            <div class="c6-block-head"><h3 class="c6-block-title">对局配置</h3></div>
+            <div class="c6-field-group">
+              <span class="c6-field-label">对战方式</span>
+              <div class="c6-seg" role="group" aria-label="对战方式">
+                <button class="c6-seg-btn" type="button" data-setting="mode" data-value="ai">人机对战</button>
+                <button class="c6-seg-btn" type="button" data-setting="mode" data-value="local">同屏双人</button>
+              </div>
+            </div>
+            <div class="c6-ai-settings">
+              <div class="c6-field-group">
+                <span class="c6-field-label">电脑难度</span>
+                <div class="c6-seg" role="group" aria-label="电脑难度">
+                  <button class="c6-seg-btn" type="button" data-setting="level" data-level="noob" data-value="noob">菜</button>
+                  <button class="c6-seg-btn" type="button" data-setting="level" data-level="medium" data-value="medium">中等马</button>
+                  <button class="c6-seg-btn" type="button" data-setting="level" data-level="god" data-value="god">神</button>
+                </div>
+              </div>
+              <div class="c6-field-group" style="margin-top:10px">
+                <span class="c6-field-label">我的执棋</span>
+                <div class="c6-seg" role="group" aria-label="我的执棋">
+                  <button class="c6-seg-btn" type="button" data-setting="color" data-value="black">黑先</button>
+                  <button class="c6-seg-btn" type="button" data-setting="color" data-value="white">白后</button>
+                  <button class="c6-seg-btn" type="button" data-setting="color" data-value="random">随机</button>
+                </div>
+              </div>
+            </div>
+            <p class="c6-pending-tip" id="c6-pending-tip" hidden></p>
+            <button class="btn primary c6-new" id="c6-new" type="button">开始新局</button>
+          </section>
         </aside>
       </section>
     </div>
+
     <dialog class="c6-settings-dialog" id="c6-settings-dialog" aria-labelledby="c6-settings-title">
-      <header class="c6-panel-header"><h2 id="c6-settings-title">设置</h2><button class="btn" id="c6-close-settings" type="button" autofocus>完成</button></header>
-      <div class="c6-settings-scroll"><p class="c6-settings-notice" id="c6-settings-notice" role="status" hidden></p>
-      <aside class="c6-side" aria-label="显示设置、棋谱与战绩">
-        <section><h3>显示与落子</h3>
-          <label for="c6-confirm-setting">落子确认</label><select id="c6-confirm-setting"><option value="auto">按设备自动</option><option value="always">始终确认</option><option value="never">直接落子</option></select>
-          <label class="c6-check"><input type="checkbox" id="c6-numbers">显示手数</label>
-          <p class="c6-small">自动模式下，触屏设备会开启局部放大和落子确认。</p>
-        </section>
-        <details class="c6-history-section"><summary>本局棋谱 <span id="c6-game-kind"></span></summary><p class="c6-small" id="c6-history-empty">尚未落子</p><ol class="c6-history" id="c6-history" aria-label="落子记录"></ol></details>
-        <details><summary>规则与难度说明</summary>
-          <p>19×19 棋盘。开局黑棋先落 1 子，之后白、黑双方轮流每回合各落 2 子。横、竖或斜向先连成 6 颗及以上同色棋子立即获胜（即使在回合第 1 子达成也立刻结束）；棋盘下满无人获胜为和棋。</p>
-          <p>电脑分为三档：<strong>菜</strong>（入门水平，不深算且可能漏防）、<strong>中等马</strong>（精准攻防与浅层搜索）、<strong>神</strong>（本地 GPU 训练的 2D 残差网络 + Pattern NNUE 模型，结合连续双威胁算杀 TSS 与深度搜索，全在浏览器本地运行）。</p>
-          <p>使用悔棋或提示的对局单独统计，不计最佳连胜；未完成的对局不计胜负。</p>
-        </details>
-        <details><summary>本地战绩</summary><div id="c6-stats"></div><p class="c6-small">只保存在当前浏览器</p></details>
-        <div id="c6-credits"></div>
-      </aside></div>
+      <header class="c6-modal-head">
+        <div>
+          <h2 id="c6-settings-title">六子棋设置</h2>
+          <p class="c6-modal-sub">配置难度、执棋方式与棋盘偏好，仅保存于本机</p>
+        </div>
+        <button class="c6-icon-close" id="c6-close-settings" type="button" aria-label="关闭设置" autofocus>
+          <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/x-lg.svg${source.search})" aria-hidden="true"></span>
+        </button>
+      </header>
+      <div class="c6-tabs" role="tablist" aria-label="设置分区">
+        <button class="c6-tab active" type="button" role="tab" data-tab="setup" aria-selected="true">对局设置</button>
+        <button class="c6-tab" type="button" role="tab" data-tab="records" aria-selected="false">战绩棋谱</button>
+        <button class="c6-tab" type="button" role="tab" data-tab="rules" aria-selected="false">规则说明</button>
+      </div>
+      <div class="c6-settings-scroll">
+        <p class="c6-settings-notice" id="c6-settings-notice" role="status" hidden></p>
+
+        <div class="c6-tab-panel" data-panel="setup">
+          <div>
+            <p class="c6-section-label">电脑难度</p>
+            <div class="c6-tier-cards" role="group" aria-label="选择电脑难度">
+              <button class="c6-tier-card" type="button" data-setting="level" data-level="noob" data-value="noob">
+                <span class="c6-tier-top"><span class="c6-tier-name">菜</span><span class="c6-tier-tag">入门</span></span>
+                <span class="c6-tier-desc">零深度前瞻，偶尔漏防，适合轻松上手</span>
+              </button>
+              <button class="c6-tier-card" type="button" data-setting="level" data-level="medium" data-value="medium">
+                <span class="c6-tier-top"><span class="c6-tier-name">中等马</span><span class="c6-tier-tag">进阶</span></span>
+                <span class="c6-tier-desc">精准单双威胁攻防 + 浅层双子搜索</span>
+              </button>
+              <button class="c6-tier-card" type="button" data-setting="level" data-level="god" data-value="god">
+                <span class="c6-tier-top"><span class="c6-tier-name">神</span><span class="c6-tier-tag">神经+算杀</span></span>
+                <span class="c6-tier-desc">GPU 训练残差网 + NNUE + 连续双杀 TSS</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p class="c6-section-label">对局模式</p>
+            <div class="c6-field-group">
+              <div class="c6-seg" role="group" aria-label="对战方式">
+                <button class="c6-seg-btn" type="button" data-setting="mode" data-value="ai">人机对战</button>
+                <button class="c6-seg-btn" type="button" data-setting="mode" data-value="local">同屏双人</button>
+              </div>
+            </div>
+            <div class="c6-ai-settings-modal" style="margin-top:10px">
+              <div class="c6-seg" role="group" aria-label="我的执棋">
+                <button class="c6-seg-btn" type="button" data-setting="color" data-value="black">黑棋先手</button>
+                <button class="c6-seg-btn" type="button" data-setting="color" data-value="white">白棋后手</button>
+                <button class="c6-seg-btn" type="button" data-setting="color" data-value="random">随机执棋</button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <p class="c6-section-label">棋盘与交互</p>
+            <div class="c6-setting-row">
+              <div class="c6-setting-info"><strong>显示手数</strong><span>在棋子上标注第几子落点</span></div>
+              <label class="c6-switch"><input type="checkbox" id="c6-numbers"><span class="c6-switch-track"></span></label>
+            </div>
+            <div class="c6-setting-row" style="flex-direction:column;align-items:stretch;gap:10px">
+              <div class="c6-setting-info"><strong>落子确认与局部放大</strong><span>自动模式下仅触屏设备启用 5×5 放大确认</span></div>
+              <div class="c6-seg" role="group" aria-label="落子确认">
+                <button class="c6-seg-btn" type="button" data-setting="confirm" data-value="auto">自动</button>
+                <button class="c6-seg-btn" type="button" data-setting="confirm" data-value="always">始终确认</button>
+                <button class="c6-seg-btn" type="button" data-setting="confirm" data-value="never">直接落子</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="c6-tab-panel" data-panel="records" hidden>
+          <div id="c6-stats"></div>
+          <div class="c6-history-wrap">
+            <div class="c6-history-head"><span>本局棋谱</span><span id="c6-game-kind"></span></div>
+            <p class="c6-small" id="c6-history-empty">尚未落子</p>
+            <ol class="c6-history" id="c6-history" aria-label="落子记录"></ol>
+          </div>
+        </div>
+
+        <div class="c6-tab-panel" data-panel="rules" hidden>
+          <div class="c6-rules-list">
+            <div class="c6-rule-item"><h4>六子棋规则</h4><p>19×19 棋盘。开局黑棋先落 1 子，之后白、黑双方轮流每回合各落 2 子。横、竖或斜向先连成 6 颗及以上同色棋子立即获胜（即使在回合第 1 子达成也立刻结束）；棋盘下满无人获胜为和棋。</p></div>
+            <div class="c6-rule-item"><h4>三档电脑强度</h4><p><strong>菜</strong>为入门随机陪练；<strong>中等马</strong>具备完整即胜与威胁防守和浅层搜索；<strong>神</strong>搭载本地 RTX 3060 训练的 2D 残差卷积网络 + Pattern NNUE 模型，配合连续双威胁算杀（TSS/VC2）与 Alpha-Beta 深度搜索，全程在浏览器 Web Worker 本地计算。</p></div>
+            <div class="c6-rule-item"><h4>操作与战绩</h4><p>键盘支持方向键移位、Enter / 空格落子、Escape 取消预览。使用悔棋或提示的对局单独记为辅助局，不计入无辅助最佳连胜；未完成对局不计胜负。</p></div>
+          </div>
+          <div id="c6-credits"></div>
+        </div>
+      </div>
+      <footer class="c6-modal-foot">
+        <span class="c6-modal-foot-note" id="c6-modal-foot-note">偏好已自动保存</span>
+        <div class="c6-modal-foot-actions">
+          <button class="btn" id="c6-modal-done" type="button">完成</button>
+          <button class="btn primary" id="c6-modal-apply" type="button">应用并开新局</button>
+        </div>
+      </footer>
     </dialog>
-    <dialog class="c6-dialog" id="c6-dialog" aria-labelledby="c6-dialog-title"><h2 id="c6-dialog-title">开始新局？</h2><p>当前对局将被替换，未完成的对局不计胜负。</p><div class="c6-actions"><button class="btn" id="c6-cancel-new" type="button" autofocus>继续本局</button><button class="btn primary" id="c6-accept-new" type="button">开始新局</button></div></dialog>`;
+
+    <dialog class="c6-dialog" id="c6-dialog" aria-labelledby="c6-dialog-title">
+      <h2 id="c6-dialog-title">开始新局？</h2>
+      <p>当前对局尚未结束，开始新局将替换现有棋局，未完成的对局不计胜负。</p>
+      <div class="c6-actions">
+        <button class="btn" id="c6-cancel-new" type="button" autofocus>继续本局</button>
+        <button class="btn primary" id="c6-accept-new" type="button">开始新局</button>
+      </div>
+    </dialog>`;
 
   function el(id) { return document.getElementById('c6-' + id); }
   var boardEl = el('board'), settingsDialog = el('settings-dialog'), cells = [];
   var footer = document.querySelector('.site-footer');
   if (footer) el('credits').appendChild(footer);
 
+  function setTab(name) {
+    activeTab = name;
+    settingsDialog.querySelectorAll('[data-tab]').forEach(function (t) {
+      var on = t.dataset.tab === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', String(on));
+    });
+    settingsDialog.querySelectorAll('[data-panel]').forEach(function (p) {
+      p.hidden = p.dataset.panel !== name;
+    });
+  }
+  settingsDialog.querySelectorAll('[data-tab]').forEach(function (t) {
+    t.addEventListener('click', function () { setTab(t.dataset.tab); });
+  });
+
   function closeSettings() { if (settingsDialog.open) settingsDialog.close(); }
-  el('open-settings').addEventListener('click', function () { gesture = null; pointers.clear(); settingsDialog.showModal(); });
+  el('open-settings').addEventListener('click', function () {
+    gesture = null; pointers.clear();
+    setTab(activeTab);
+    settingsDialog.showModal();
+  });
   el('close-settings').addEventListener('click', closeSettings);
+  el('modal-done').addEventListener('click', closeSettings);
+  el('modal-apply').addEventListener('click', function () {
+    closeSettings();
+    if (conflict) return;
+    newGame();
+    revealBoard();
+  });
+  settingsDialog.addEventListener('click', function (event) {
+    if (event.target === settingsDialog) closeSettings();
+  });
   settingsDialog.addEventListener('close', function () { el('open-settings').focus({ preventScroll: true }); });
 
   var fitFrame = 0;
@@ -88,7 +234,7 @@
       var width = stage.clientWidth, height = stage.clientHeight - noticeHeight;
       var side = window.matchMedia('(min-width: 900px), (min-width: 700px) and (max-height: 500px)').matches;
       stage.classList.toggle('c6-side-info', side);
-      var size = Math.floor(side ? Math.max(260, Math.min(width - 304, height - 82 - bottom)) : Math.min(width, Math.max(260, window.innerHeight - 24)));
+      var size = Math.floor(side ? Math.max(260, Math.min(width - 332, height - 84 - bottom)) : Math.min(width, Math.max(260, window.innerHeight - 24)));
       stage.style.setProperty('--c6-size', size + 'px');
     });
   }
@@ -116,6 +262,11 @@
     if (data.settings.confirm === 'always') return true;
     if (data.settings.confirm === 'never') return false;
     return M.platform.isTouch;
+  }
+  function hasPendingGameChange() {
+    if (!session) return false;
+    return session.settings.mode !== data.settings.mode ||
+      (data.settings.mode === 'ai' && (session.settings.level !== data.settings.level || session.settings.color !== data.settings.color));
   }
 
   function raw() { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -145,10 +296,54 @@
     }
   }
   function syncSettings() {
-    el('mode').value = data.settings.mode; el('level').value = data.settings.level; el('color').value = data.settings.color;
-    el('confirm-setting').value = data.settings.confirm; el('numbers').checked = data.settings.numbers;
-    stage.querySelector('.c6-ai-settings').hidden = data.settings.mode !== 'ai';
+    var s = data.settings;
+    stage.querySelectorAll('[data-setting]').forEach(function (btn) {
+      var k = btn.dataset.setting, v = btn.dataset.value;
+      var active = String(s[k]) === v;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+    el('numbers').checked = s.numbers;
+    var isAI = s.mode === 'ai';
+    stage.querySelector('.c6-ai-settings').hidden = !isAI;
+    stage.querySelector('.c6-ai-settings-modal').hidden = !isAI;
+    var pending = hasPendingGameChange() && session && session.moves.length > 0 && state && state.result === null;
+    var tip = el('pending-tip');
+    tip.hidden = !pending;
+    if (pending) {
+      tip.textContent = isAI
+        ? '已选「' + names[s.level] + '」，点击下方「开始新局」立即生效'
+        : '已切换为同屏双人，点击下方「开始新局」立即生效';
+    }
+    el('modal-foot-note').textContent = pending ? '对局配置已变更，开新局生效' : '偏好已自动保存';
   }
+
+  function applySetting(prop, value) {
+    if (conflict) return;
+    if (data.settings[prop] === value) return;
+    data.settings = Object.assign({}, data.settings, (function () { var o = {}; o[prop] = value; return o; })());
+    preview = -1;
+    // If game hasn't started yet (0 moves) or is already over, apply game-level setting immediately!
+    var isGameProp = prop === 'mode' || prop === 'level' || prop === 'color';
+    if (isGameProp && session && (session.moves.length === 0 || state.result !== null)) {
+      newGame();
+      syncSettings();
+      return;
+    }
+    save();
+    syncSettings();
+    render();
+  }
+
+  stage.querySelectorAll('[data-setting]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      applySetting(btn.dataset.setting, btn.dataset.value);
+    });
+  });
+  el('numbers').addEventListener('change', function () {
+    applySetting('numbers', el('numbers').checked);
+  });
+
   function load() {
     cancel(); conflict = false; readonly = false; review = null; rawBefore = raw();
     el('notice').hidden = true; el('settings-notice').hidden = true;
@@ -164,9 +359,9 @@
       readonly = true; data = defaults(); notice('原存档无法读取，已保留。当前仅进行临时对局，可导出原存档备份。', false, true);
     }
     if (M.store.backendKind() !== 'local' && !readonly) notice('浏览器未开放本地存储，本次进度在关闭页面后不会保留。');
-    syncSettings(); session = data.session;
+    session = data.session;
     if (!session) newGame();
-    else { state = E.replay(session.moves); preview = -1; hints = []; cursor = session.moves.at(-1) ?? 180; settle(); render(); schedule(); }
+    else { state = E.replay(session.moves); preview = -1; hints = []; cursor = session.moves.at(-1) ?? 180; settle(); syncSettings(); render(); schedule(); }
     mounted = true;
   }
   function save() {
@@ -188,10 +383,10 @@
   }
   function newGame() {
     if (conflict) return;
-    cancel(); review = null; preview = -1; hints = []; cursor = 180;
+    cancel(); review = null; preview = -1; hints = []; cursor = 180; winAnimatedKey = '';
     var human = data.settings.color === 'random' ? (Math.random() < .5 ? 1 : 2) : data.settings.color === 'white' ? 2 : 1;
     session = { id: Date.now().toString(36) + '-' + Math.random().toString(36).slice(2), settings: Object.assign({}, data.settings), human: human, moves: [], assisted: false, result: null, settled: false };
-    data.session = session; state = E.replay([]); save(); render(); schedule();
+    data.session = session; state = E.replay([]); save(); syncSettings(); render(); schedule();
   }
   function settle() {
     if (session.result === null || session.settled) return;
@@ -213,7 +408,7 @@
     session.moves.push(i); state = next; session.result = state.result; preview = -1; cursor = i; animatedIndex = i;
     hints = hints.filter(function (h) { return h !== i; });
     if (state.turn !== session.human || state.result !== null) hints = [];
-    settle(); save(); render();
+    settle(); save(); syncSettings(); render();
     if (!skipSchedule) schedule();
     return true;
   }
@@ -244,7 +439,6 @@
         render();
         return;
       }
-      // Play 1st stone immediately; if a 2nd stone is queued and game continues, land it 220ms later for clarity.
       var p1 = moveList[0], p2 = moveList.length > 1 ? moveList[1] : -1;
       if (p2 >= 0 && state.stonesLeft === 2) {
         var ok1 = commit(p1, true);
@@ -284,11 +478,9 @@
     var len = session.moves.length;
     if (!len) return -1;
     if (session.settings.mode === 'local') return len - 1;
-    // If human just placed 1st stone of their 2-stone turn, undo just that stone.
     if (state.result === null && state.turn === session.human && state.stonesLeft === 1 && E.colorAt(len - 1) === session.human) {
       return len - 1;
     }
-    // Otherwise rewind to the start of human's most recent turn.
     var i = len - 1;
     while (i >= 0 && E.colorAt(i) !== session.human) i--;
     if (i < 0) return -1;
@@ -300,7 +492,7 @@
     var to = undoTarget();
     if (to < 0) return;
     cancel(); session.moves.length = to; session.assisted = true; state = E.replay(session.moves); session.result = null;
-    hints = []; preview = -1; cursor = session.moves.at(-1) ?? 180; save(); render();
+    hints = []; preview = -1; cursor = session.moves.at(-1) ?? 180; save(); syncSettings(); render();
   }
   function resultText() {
     if (state.result === 0) return '本局和棋';
@@ -426,7 +618,7 @@
       button.disabled = conflict || (['first', 'prev'].includes(button.dataset.review) && review === 0) || (['last', 'next'].includes(button.dataset.review) && review === session.moves.length);
     });
     el('new').disabled = conflict;
-    el('game-kind').textContent = session.settings.mode === 'local' ? '双人' : names[session.settings.level];
+    el('game-kind').textContent = session.settings.mode === 'local' ? '同屏双人' : '人机 · ' + names[session.settings.level];
 
     var nextHistoryKey = session.id + ':' + session.moves.join(',') + ':' + review;
     if (nextHistoryKey !== historyKey) {
@@ -444,14 +636,24 @@
       if (review !== null) { var cur = historyEl.querySelector('.c6-current'); if (cur) historyEl.scrollTop = Math.max(0, cur.offsetTop - historyEl.offsetTop - historyEl.clientHeight / 2); }
       historyKey = nextHistoryKey;
     }
-    el('stats').replaceChildren();
-    var bestP = document.createElement('p'); bestP.textContent = '人机最佳连胜：' + data.best.streak; el('stats').appendChild(bestP);
+
+    var statsEl = el('stats');
+    statsEl.replaceChildren();
+    var hero = document.createElement('div'); hero.className = 'c6-stat-hero';
+    hero.innerHTML = '<span>人机最佳连胜</span><b>' + data.best.streak + '</b>';
+    statsEl.appendChild(hero);
+    var grid = document.createElement('div'); grid.className = 'c6-stat-grid'; grid.style.marginTop = '10px';
     ['ai:noob', 'ai:medium', 'ai:god', 'local'].forEach(function (k) {
-      var b = data.stats.buckets[k]; if (!b) return;
-      var p = document.createElement('p');
-      p.textContent = (k === 'local' ? '双人：黑胜 ' : names[k.split(':')[1]] + '：胜 ') + b.wins + (k === 'local' ? '，白胜 ' : '，负 ') + b.losses + '，和 ' + b.draws + '；辅助 ' + b.assisted + ' 局';
-      el('stats').appendChild(p);
+      var b = data.stats.buckets[k] || { wins: 0, losses: 0, draws: 0, assisted: 0 };
+      var card = document.createElement('div'); card.className = 'c6-stat-card';
+      var title = k === 'local' ? '同屏双人' : '电脑 · ' + names[k.split(':')[1]];
+      var line = k === 'local'
+        ? '黑胜 ' + b.wins + ' · 白胜 ' + b.losses + ' · 和 ' + b.draws
+        : '胜 ' + b.wins + ' · 负 ' + b.losses + ' · 和 ' + b.draws + (b.assisted ? ' · 辅助 ' + b.assisted : '');
+      card.innerHTML = '<b>' + title + '</b><span>' + line + '</span>';
+      grid.appendChild(card);
     });
+    statsEl.appendChild(grid);
     fitBoard();
   }
 
@@ -513,11 +715,6 @@
     var action = button.dataset.review;
     review = action === 'exit' ? null : action === 'first' ? 0 : action === 'last' ? session.moves.length : Math.max(0, Math.min(session.moves.length, review + (action === 'prev' ? -1 : 1)));
     render(); if (review === null) el('review').focus({ preventScroll: true });
-  }); });
-  ['mode', 'level', 'color', 'confirm-setting', 'numbers'].forEach(function (id) { el(id).addEventListener('change', function () {
-    if (conflict) { syncSettings(); return; }
-    data.settings = Object.assign({}, data.settings, { mode: el('mode').value, level: el('level').value, color: el('color').value, confirm: el('confirm-setting').value, numbers: el('numbers').checked });
-    syncSettings(); preview = -1; save(); render();
   }); });
   function closeDialog() { el('dialog').close(); }
   el('dialog').addEventListener('close', function () { if (focusBefore && focusBefore.isConnected && focusBefore.getClientRects().length) focusBefore.focus(); else el('open-settings').focus(); });
