@@ -28,9 +28,23 @@ var assetVersion = func() string {
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:8023", "HTTP 监听地址")
+	exportDir := flag.String("export", "", "导出纯静态站点到指定目录（用于 GitHub Pages 等静态托管）")
+	ver := flag.String("ver", "", "静态资源版本号（仅 -export 模式有效，默认取当前时间戳）")
 	flag.Parse()
 
 	initTemplates(webFS)
+
+	if *exportDir != "" {
+		v := *ver
+		if v == "" {
+			v = strconv.FormatInt(time.Now().Unix(), 10)
+		}
+		if err := exportSite(*exportDir, v); err != nil {
+			log.Fatalf("导出静态站点失败: %v", err)
+		}
+		log.Printf("静态站点已导出到 %s (v=%s)", *exportDir, v)
+		return
+	}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {

@@ -7,7 +7,7 @@
     <span class="icon-chip icon-chip-sm" style="--accent:{{.Game.Accent}};--icon:url(/static/img/{{.Game.Icon}}.svg?v={{.Ver}})" aria-hidden="true"></span>
     <h1 class="game-heading">{{.Game.Title}}</h1>
   </div>
-  {{if .Mismatch}}<div class="notice">这是「{{.Game.Badge}}」游戏，用你当前的设备玩可能不太顺手。</div>{{end}}
+  {{if .Static}}{{if .Game.OnlyPlatform}}<div class="notice" id="platform-notice" data-platform-only="{{.Game.OnlyPlatform}}" hidden>这是「{{.Game.Badge}}」游戏，用你当前的设备玩可能不太顺手。</div>{{end}}{{else if .Mismatch}}<div class="notice">这是「{{.Game.Badge}}」游戏，用你当前的设备玩可能不太顺手。</div>{{end}}
   <div class="hud" id="hud" role="group" aria-label="对局状态">
     <span class="hud-chip" data-hud="score"><span id="hud-score-label">得分</span> <b id="hud-score">0</b></span>
     <span class="hud-chip" data-hud="best">最佳 <b id="hud-best">—</b></span>
@@ -16,7 +16,16 @@
     <button class="btn" id="btn-restart" type="button">重新开始</button>
   </div>
   <div id="stage" class="stage" data-game="{{.Game.ID}}"></div>
-  <p class="hint-line">{{.Hint}}</p>
+  {{if .Static}}<p class="hint-line" id="hint-line" data-hint-desktop="{{.Game.HintDesktop}}" data-hint-mobile="{{.Game.HintMobile}}">{{.Game.HintDesktop}}</p>
+  <script>
+  (function () {
+    var p = /android|iphone|ipad|ipod|mobile|windows phone|webos|blackberry|opera mini|iemobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+    var h = document.getElementById('hint-line');
+    if (h) h.textContent = p === 'mobile' ? h.dataset.hintMobile : h.dataset.hintDesktop;
+    var n = document.getElementById('platform-notice');
+    if (n) n.hidden = (n.dataset.platformOnly === p);
+  })();
+  </script>{{else}}<p class="hint-line">{{.Hint}}</p>{{end}}
 </div>
 {{end}}
 

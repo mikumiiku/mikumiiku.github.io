@@ -66,6 +66,14 @@ func (g Game) Supports(p string) bool {
 	return false
 }
 
+// OnlyPlatform 在游戏仅支持单一平台时返回该平台名（desktop / mobile），双端通用则返回空串。
+func (g Game) OnlyPlatform() string {
+	if len(g.Platforms) == 1 {
+		return g.Platforms[0]
+	}
+	return ""
+}
+
 func (g Game) Hint(p string) string {
 	if p == PlatformMobile {
 		return g.HintMobile

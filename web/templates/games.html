@@ -10,7 +10,7 @@
 
   <ol class="placards">
     {{range .Games}}
-    <li>
+    <li{{if and $.Static .OnlyPlatform}} data-platform-only="{{.OnlyPlatform}}"{{end}}>
       <a class="placard" href="/game/{{.ID}}" data-game-id="{{.ID}}">
         <span class="icon-chip" style="--icon:url(/static/img/{{.Icon}}.svg?v={{$.Ver}})" aria-hidden="true"></span>
         <span class="placard-title">{{.Title}}</span>
@@ -25,6 +25,14 @@
     <li><p class="empty">暂无适合当前设备的游戏。</p></li>
     {{end}}
   </ol>
+  {{if .Static}}<script>
+  (function () {
+    var p = /android|iphone|ipad|ipod|mobile|windows phone|webos|blackberry|opera mini|iemobile/i.test(navigator.userAgent) ? 'mobile' : 'desktop';
+    document.querySelectorAll('.placards li[data-platform-only]').forEach(function (li) {
+      if (li.dataset.platformOnly !== p) li.hidden = true;
+    });
+  })();
+  </script>{{end}}
 </section>
 
 <script>window.GAMES_META = {{$.GamesMeta}};</script>

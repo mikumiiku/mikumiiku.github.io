@@ -1,5 +1,6 @@
-# 编译产物（go build -o bin/homepage .）
+# 编译产物（go build -o bin/homepage .）与静态导出目录
 /bin/
+/_site/
 
 # Go 测试与覆盖率产物
 *.test

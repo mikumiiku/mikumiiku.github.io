@@ -25,9 +25,11 @@ AI 对话保留浏览器直连用户配置的模型服务：本站不代理、�
 ## 目录结构
 
 ```
-main.go            启动与路由
+main.go            启动、路由与静态导出入口
 games.go           游戏注册表（顺序=首页顺序）+ UA 设备检测
 handlers.go        页面/API 渲染
+export.go          静态站点导出（-export，用于 GitHub Pages）
+.github/workflows/ GitHub Pages 自动构建部署工作流
 web/templates/     layout / home / game 模板
 web/static/css/    home.css（设计系统）+ games.css（游戏样式）
 web/static/js/core/    store.js（存档抽象）schemas.js（结构登记）common.js（HUD/输入）
@@ -48,6 +50,22 @@ go build -o bin/homepage .             # 产物同时用于线上部署
 ```
 
 各游戏的浏览器回归测试用 Playwright，需要先按该游戏章节的端口启动一份构建再运行对应脚本。
+
+## GitHub Pages 静态托管
+
+站点支持通过 `-export` 导出为纯静态文件，并由 `.github/workflows/pages.yml` 在推送 `main` 时自动构建发布（默认按根路径 `/` 部署，适用于 `<username>.github.io` 仓库或绑定自定义域名）：
+
+```bash
+go run . -export _site -ver local      # 本地导出静态站点
+python3 -m http.server 8034 -d _site   # 本地静态预览
+```
+
+在 GitHub 启用步骤：
+1. 将仓库重命名为 `<username>.github.io`，或在仓库 **Settings → Pages** 中配置自定义域名（使站点运行在根路径 `/`）。
+2. 在 **Settings → Pages → Build and deployment → Source** 选择 **GitHub Actions**。
+3. 推送到 `main` 分支（或在 Actions 页面手动触发 `Deploy to GitHub Pages`）即可上线。
+
+> 说明：静态模式下设备适配（游戏列表过滤、单端提示与操作说明切换）由页面内联脚本按浏览器 UA 在客户端完成；HTTPS 环境下 `/home` AI 对话仅支持连接 `https://` 模型接口或本机 `http://localhost` / `http://127.0.0.1`。
 
 ## 日常运维
 

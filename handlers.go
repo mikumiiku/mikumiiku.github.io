@@ -21,7 +21,8 @@ type ViewData struct {
 	Hint      string
 	Mismatch  bool // 当前视角与游戏适配平台不符
 	Scripts   []string
-	Ver       string // 静态资源版本（二进制 mtime），用于缓存失效
+	Ver       string // 静态资源版本（二进制 mtime 或构建版本号），用于缓存失效
+	Static    bool   // 静态站点导出模式：由前端脚本根据 UA 适配设备
 }
 
 var (
@@ -89,6 +90,25 @@ func gamesHandler(w http.ResponseWriter, r *http.Request) {
 	})
 }
 
+func gameScripts(id string) []string {
+	switch id {
+	case "mahjong":
+		return []string{"/static/js/games/mahjong-engine.js", "/static/js/games/mahjong.js"}
+	case "doudizhu":
+		return []string{"/static/js/games/doudizhu-engine.js", "/static/js/games/doudizhu-match.js", "/static/js/games/doudizhu-audio.js", "/static/js/games/doudizhu.js"}
+	case "chess":
+		return []string{"/static/vendor/chess/chess.js", "/static/js/games/chess-engine.js", "/static/js/games/chess.js"}
+	case "gomoku":
+		return []string{"/static/js/games/gomoku-engine.js", "/static/js/games/gomoku-ai.js", "/static/js/games/gomoku.js"}
+	case "go":
+		return []string{"/static/js/games/go-engine.js", "/static/js/games/go-ai.js", "/static/js/games/go.js"}
+	case "squek":
+		return []string{"/static/js/games/squek-engine.js", "/static/js/games/squek-ai.js", "/static/js/games/squek.js"}
+	default:
+		return []string{"/static/js/games/" + id + ".js"}
+	}
+}
+
 func gameHandler(w http.ResponseWriter, r *http.Request) {
 	id := strings.TrimPrefix(r.URL.Path, "/game/")
 	if !validID(id) {
@@ -102,27 +122,13 @@ func gameHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	p := autoDetectPlatform(r)
 	mismatch := p != PlatformAll && !g.Supports(p)
-	scripts := []string{"/static/js/games/" + g.ID + ".js"}
-	if id == "mahjong" {
-		scripts = []string{"/static/js/games/mahjong-engine.js", "/static/js/games/mahjong.js"}
-	} else if id == "doudizhu" {
-		scripts = []string{"/static/js/games/doudizhu-engine.js", "/static/js/games/doudizhu-match.js", "/static/js/games/doudizhu-audio.js", "/static/js/games/doudizhu.js"}
-	} else if id == "chess" {
-		scripts = []string{"/static/vendor/chess/chess.js", "/static/js/games/chess-engine.js", "/static/js/games/chess.js"}
-	} else if id == "gomoku" {
-		scripts = []string{"/static/js/games/gomoku-engine.js", "/static/js/games/gomoku-ai.js", "/static/js/games/gomoku.js"}
-	} else if id == "go" {
-		scripts = []string{"/static/js/games/go-engine.js", "/static/js/games/go-ai.js", "/static/js/games/go.js"}
-	} else if id == "squek" {
-		scripts = []string{"/static/js/games/squek-engine.js", "/static/js/games/squek-ai.js", "/static/js/games/squek.js"}
-	}
 	render(w, gameTmpl, ViewData{
 		Title:    g.Title,
 		Platform: p,
 		Game:     g,
 		Hint:     g.Hint(p),
 		Mismatch: mismatch,
-		Scripts:  scripts,
+		Scripts:  gameScripts(g.ID),
 	})
 }
 
