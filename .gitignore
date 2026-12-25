@@ -2,6 +2,10 @@
 /bin/
 /_site/
 
+# 本地模型训练临时产物
+tools/train_connect6/*.exe
+tools/train_connect6/*.bin
+
 # Go 测试与覆盖率产物
 *.test
 *.out

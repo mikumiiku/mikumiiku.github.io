@@ -91,6 +91,7 @@ v2 代码读 v1 存档靠 defaults 补齐；v1 代码（理论上）遇到 v2 �
 | --- | --- | --- | --- | --- | --- |
 | gomoku | `main` | `{streak}` | `{buckets}` | `{mode,level,color,confirm,numbers}` | `{id,settings,human,moves,assisted,result,settled}` |
 | go | `main` | `{streak}` | `{buckets}` | `{mode,size,level,color,confirm,numbers}` | `{id,settings,human,moves,phase,dead,confirmations,result,settled}` |
+| connect6 | `main` | `{streak}` | `{buckets}` | `{mode,level,color,confirm,numbers}` | `{id,settings,human,moves,assisted,result,settled}` |
 | 2048 | `main` | `{score, maxTile}` | `{games, totalMoves}` | `{}` | `{board[16], score, won}` |
 | snake | `main` | `{score}` | `{games, foodEaten}` | `{}` | — |
 | squek | `main` | `{wins, fastest}` | `{games, wins, doubleHu, crashes}` | `{difficulty, hint, sound, seen}` | — |

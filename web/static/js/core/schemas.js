@@ -60,6 +60,19 @@
     bestText: function (b) { return b && b.streak > 0 ? '最佳 ' + b.streak + ' 连胜' : null; }
   });
 
+  D('connect6', 'main', {
+    version: 1,
+    defaults: function () {
+      return {
+        best: { streak: 0 },
+        stats: { buckets: {} },
+        settings: { mode: 'ai', level: 'medium', color: 'black', confirm: 'auto', numbers: false },
+        session: null
+      };
+    },
+    bestText: function (b) { return b && b.streak > 0 ? '最佳 ' + b.streak + ' 连胜' : null; }
+  });
+
   D('2048', 'main', {
     version: 1,
     defaults: function () {

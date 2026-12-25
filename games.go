@@ -119,6 +119,13 @@ var gamesOrder = []Game{
 		HintMobile:  "9 路轻触直接落子；13 路和 19 路先选点，再核对局部放大图并确认落子。",
 	},
 	{
+		ID: "connect6", Title: "六子棋", Icon: "connect6", Accent: "#3d7463",
+		Tagline:     "首手黑落一子，之后每回合双方各落两子，先连成六子获胜。",
+		Platforms:   []string{PlatformDesktop, PlatformMobile},
+		HintDesktop: "点击交叉点落子；棋盘内可用方向键移动，Enter 或空格落子。电脑提供菜、中等马、神三档难度。",
+		HintMobile:  "轻触棋盘选点，核对局部放大图后确认落子；首手黑 1 子，之后每回合各落 2 子。",
+	},
+	{
 		ID: "sandstrike", Title: "沙城突击", Icon: "crossed-pistols", Accent: "#b7a468",
 		Tagline:     "第一人称 3D 枪战，利用掩体完成三轮清场。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},

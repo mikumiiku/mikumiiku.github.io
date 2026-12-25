@@ -39,7 +39,7 @@
 }</style>
 {{block "extra_head" .}}{{end}}
 </head>
-<body{{if eq .Title "主页"}} class="is-home"{{else if eq .Title "AI 对话"}} class="is-chat"{{else if eq .Game.ID "gomoku"}} class="is-gomoku"{{else if eq .Game.ID "go"}} class="is-go"{{end}}>
+<body{{if eq .Title "主页"}} class="is-home"{{else if eq .Title "AI 对话"}} class="is-chat"{{else if eq .Game.ID "gomoku"}} class="is-gomoku"{{else if eq .Game.ID "go"}} class="is-go"{{else if eq .Game.ID "connect6"}} class="is-connect6"{{end}}>
 <header class="site-header">
   {{if ne .Title "主页"}}<a class="brand home-wordmark" href="/">主页</a>{{end}}
   <div class="header-actions">{{if ne .Title "主页"}}<nav class="site-nav" aria-label="主导航"><a href="/about" {{if eq .Title "关于"}}aria-current="page"{{end}}>关于</a></nav>{{end}}

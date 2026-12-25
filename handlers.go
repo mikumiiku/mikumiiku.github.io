@@ -102,6 +102,8 @@ func gameScripts(id string) []string {
 		return []string{"/static/js/games/gomoku-engine.js", "/static/js/games/gomoku-ai.js", "/static/js/games/gomoku.js"}
 	case "go":
 		return []string{"/static/js/games/go-engine.js", "/static/js/games/go-ai.js", "/static/js/games/go.js"}
+	case "connect6":
+		return []string{"/static/js/games/connect6-engine.js", "/static/js/games/connect6-weights.js", "/static/js/games/connect6-ai.js", "/static/js/games/connect6.js"}
 	case "squek":
 		return []string{"/static/js/games/squek-engine.js", "/static/js/games/squek-ai.js", "/static/js/games/squek.js"}
 	default:
