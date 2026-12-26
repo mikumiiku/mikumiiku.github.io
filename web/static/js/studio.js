@@ -7,7 +7,6 @@
   var notesHost = document.getElementById('studio-notes');
   var addNoteBtn = document.getElementById('studio-add-note');
   var toggleNotesBtn = document.getElementById('studio-toggle-notes');
-  var toggleNotesLabel = document.getElementById('studio-toggle-notes-label');
   var openCanvasBtn = document.getElementById('studio-open-canvas');
   var canvasLayer = document.getElementById('studio-canvas-layer');
   var canvasEl = document.getElementById('studio-canvas');
@@ -15,44 +14,14 @@
   var ver = '';
   try { ver = new URL(document.currentScript.src).search; } catch (e) {}
 
-  /* 1) 最近玩过直达（最多 3 个，安静列在左栏下方） */
-  (function renderHomeRecent() {
-    var strip = document.getElementById('home-recent');
-    var list = document.getElementById('home-recent-list');
-    if (!strip || !list) return;
-    var meta = {};
-    (window.GAMES_META || []).forEach(function (g) { meta[g.id] = g; });
-    var recent = (S.getActivity().recent || []).filter(function (x) { return x && x.g && meta[x.g]; });
-    if (!recent.length) return;
-    recent.slice(0, 3).forEach(function (x) {
-      var g = meta[x.g];
-      var a = document.createElement('a');
-      a.className = 'recent-item';
-      a.href = '/game/' + g.id;
-      a.innerHTML = '<span></span><span class="when"></span>';
-      a.children[0].textContent = g.title;
-      a.children[1].textContent = M.fmt.ago(x.t);
-      list.appendChild(a);
-    });
-    strip.hidden = false;
-  })();
-
-  /* 2) 状态加载与持久化 */
+  /* 1) 状态加载与持久化（默认不塞欢迎便签，保持首页画作纯净） */
   var COLORS = ['paper', 'moss', 'mist', 'ochre'];
+  var LEGACY_SEED = '画室便签\n拖动顶栏自由摆放，点击色块换纸色，或打开下方「自由画布」随手涂鸦。';
   var state = S.load('app', 'studio').data;
   if (!Array.isArray(state.notes)) state.notes = [];
-
-  if (!state.seeded && state.notes.length === 0) {
-    state.seeded = true;
-    state.notes.push({
-      id: 'n-' + Date.now(),
-      text: '画室便签\n拖动顶栏自由摆放，点击色块换纸色，或打开下方「自由画布」随手涂鸦。',
-      x: 64,
-      y: 22,
-      color: 'paper',
-      z: 1,
-    });
-    saveStudio();
+  if (state.notes.length === 1 && state.notes[0] && state.notes[0].text === LEGACY_SEED) {
+    state.notes = [];
+    saveStudio(true);
   }
 
   var saveTimer = null;
@@ -71,12 +40,18 @@
     return m;
   }
 
-  /* 3) 自由便签渲染与拖拽 */
+  /* 2) 自由便签渲染与拖拽（有便签时顶栏才浮现显隐眼睛图标） */
   function syncNotesVisibility() {
+    var hasNotes = state.notes.length > 0;
     var hidden = !!state.notesHidden;
-    if (notesHost) notesHost.hidden = hidden;
-    if (toggleNotesBtn) toggleNotesBtn.setAttribute('aria-pressed', String(hidden));
-    if (toggleNotesLabel) toggleNotesLabel.textContent = hidden ? '显示便签' : '隐藏便签';
+    if (notesHost) notesHost.hidden = !hasNotes || hidden;
+    if (toggleNotesBtn) {
+      toggleNotesBtn.hidden = !hasNotes;
+      toggleNotesBtn.setAttribute('aria-pressed', String(hidden));
+      toggleNotesBtn.classList.toggle('is-hidden-notes', hidden);
+      toggleNotesBtn.setAttribute('aria-label', hidden ? '显示便签' : '隐藏便签');
+      toggleNotesBtn.title = hidden ? '显示便签' : '隐藏便签';
+    }
   }
 
   function autoResize(ta) {
@@ -125,7 +100,7 @@
       e.stopPropagation();
       state.notes = state.notes.filter(function (item) { return item.id !== note.id; });
       el.classList.add('is-leaving');
-      setTimeout(function () { el.remove(); }, 180);
+      setTimeout(function () { el.remove(); syncNotesVisibility(); }, 180);
       saveStudio(true);
     });
 

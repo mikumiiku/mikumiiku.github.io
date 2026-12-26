@@ -7,38 +7,17 @@
   <h1 class="home-title"><span class="home-wordmark">主页</span></h1>
 
   <section class="gallery" aria-label="导航">
-    <h2 class="gallery-title">入口</h2>
     <ol class="placards">
       {{range .Items}}
       <li>
-        <a class="placard" href="{{.Href}}">
+        <a class="placard" href="{{.Href}}" style="--accent:{{.Accent}}">
           <span class="icon-chip" style="--accent:{{.Accent}};--icon:url(/static/img/{{.Icon}}.svg?v={{$.Ver}})" aria-hidden="true"></span>
           <span class="placard-title">{{.Name}}</span>
-          <span class="placard-tagline">{{.Desc}}</span>
+          {{if .Desc}}<span class="placard-tagline">{{.Desc}}</span>{{end}}
         </a>
       </li>
       {{end}}
     </ol>
-  </section>
-
-  <section id="home-recent" class="home-recent" hidden aria-label="最近玩过">
-    <span class="recent-label">最近玩过</span>
-    <div id="home-recent-list" class="home-recent-list"></div>
-  </section>
-
-  <section class="studio-bar" aria-label="画室桌面">
-    <button id="studio-add-note" class="studio-tool-btn" type="button">
-      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/plus.svg?v={{$.Ver}})" aria-hidden="true"></span>
-      <span>新便签</span>
-    </button>
-    <button id="studio-open-canvas" class="studio-tool-btn" type="button" aria-pressed="false">
-      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/pencil.svg?v={{$.Ver}})" aria-hidden="true"></span>
-      <span>自由画布</span>
-    </button>
-    <button id="studio-toggle-notes" class="studio-tool-btn studio-tool-quiet" type="button" aria-pressed="false" title="隐藏或显示便签">
-      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/eye.svg?v={{$.Ver}})" aria-hidden="true"></span>
-      <span id="studio-toggle-notes-label">隐藏便签</span>
-    </button>
   </section>
 </div>
 
@@ -75,8 +54,6 @@
     <button type="button" id="studio-close-canvas" class="studio-dock-btn studio-dock-done" title="收起画布工具栏">完成</button>
   </div>
 </div>
-
-<script>window.GAMES_META = {{$.GamesMeta}};</script>
 {{end}}
 
 {{define "extra_head"}}<link rel="stylesheet" href="/static/vendor/cropper/cropper.min.css?v={{.Ver}}">{{end}}

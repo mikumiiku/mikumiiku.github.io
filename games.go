@@ -279,6 +279,6 @@ type NavItem struct {
 
 // navItems 决定导航页展示顺序。
 var navItems = []NavItem{
-	{Name: "小游戏", Desc: "棋牌对弈与街机益智", Icon: "gamepad", Href: "/games/", Accent: "#2a679c"},
-	{Name: "关于", Desc: "开源署名与本地存储说明", Icon: "info", Href: "/about", Accent: "#7c7fa5"},
+	{Name: "小游戏", Icon: "gamepad", Href: "/games/", Accent: "#2a679c"},
+	{Name: "关于", Icon: "info", Href: "/about", Accent: "#7c7fa5"},
 }

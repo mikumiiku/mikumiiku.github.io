@@ -401,24 +401,21 @@ h1.gallery-title { font-size: var(--step-4); margin-bottom: var(--space-5); }
 .recent-item .when { color: var(--ink-soft); font-size: var(--step--1); margin-left: var(--space-2); }
 
 /* ============================================================
-   主页：整页画作 + 建筑画室桌面（自由便签与画布）
+   主页：极致精简的莫奈封面，便签与画布静默收纳于右上角图标栏
    ============================================================ */
-.is-home .page { justify-content: center; padding-block: var(--space-5) var(--space-7); position: relative; z-index: 2; }
-.home-rail { position: relative; z-index: 4; width: min(100%, 380px); display: flex; flex-direction: column; }
-.is-home .gallery { width: 100%; padding: var(--space-5) 0 0; }
+.is-home .page { justify-content: center; padding-block: var(--space-7) var(--space-8); position: relative; z-index: 2; }
+.home-rail { position: relative; z-index: 4; width: min(100%, 340px); display: flex; flex-direction: column; }
+.is-home .gallery { width: 100%; padding: var(--space-6) 0 0; }
 .is-home .placard {
   grid-template-columns: 26px minmax(0, 1fr);
-  grid-template-rows: auto auto;
-  row-gap: 2px;
+  align-items: center;
   column-gap: var(--space-4);
-  padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
+  padding: var(--space-5) var(--space-2) var(--space-5) var(--space-3);
 }
-.is-home .placard .icon-chip { grid-row: 1 / span 2; }
-.is-home .placard-title { grid-column: 2; grid-row: 1; }
-.is-home .placard-tagline { grid-column: 2; grid-row: 2; font-size: 13px; }
 .is-home .placard-tagline:empty { display: none; }
 .is-home .site-header { justify-content: flex-end; position: relative; z-index: 6; }
 .is-home .header-actions { gap: var(--space-1); }
+.is-home .studio-header-actions { display: flex; align-items: center; gap: var(--space-1); }
 .is-home .header-actions button {
   border: 0; background: transparent; color: var(--ink);
   transition: background .18s;
@@ -430,46 +427,12 @@ h1.gallery-title { font-size: var(--step-4); margin-bottom: var(--space-5); }
   filter: drop-shadow(0 1px 2px var(--wall)) drop-shadow(0 0 4px var(--wall));
 }
 .is-home .theme-toggle .ti { inset: 12px; }
-
-.home-recent {
-  display: flex; flex-direction: column; gap: var(--space-2);
-  margin-top: var(--space-5); padding-top: var(--space-4);
-  border-top: var(--rule-w) solid color-mix(in srgb, var(--rule) 75%, transparent);
-}
-.home-recent-list { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
-
-/* 画室操作条：无方框线，纯建筑直角触感 */
-.studio-bar {
-  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2);
-  margin-top: var(--space-5);
-}
-.studio-tool-btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  min-height: 38px; padding: 6px 14px;
-  border: 0; border-radius: 0;
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  color: var(--ink);
-  box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--ink) 18%, transparent), inset 0 1px 0 var(--rim);
-  font: 500 13px/1 var(--font-body);
-  cursor: pointer;
-  transition: background .18s, color .18s, box-shadow .18s, transform .2s cubic-bezier(0.22, 1.28, 0.36, 1);
-}
-.studio-tool-btn .ti { width: 15px; height: 15px; }
-.studio-tool-btn:hover {
-  background: var(--card);
-  box-shadow: inset 0 -2px 0 var(--accent), inset 0 1px 0 var(--rim);
-}
-.studio-tool-btn:active { transform: scale(.96); }
-.studio-tool-btn[aria-pressed="true"] {
-  background: var(--pond); color: var(--on-primary);
-  box-shadow: none;
-}
-.studio-tool-quiet {
-  background: transparent; color: var(--ink-soft); box-shadow: none; padding-inline: 10px;
-}
-.studio-tool-quiet:hover {
-  background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); box-shadow: none;
-}
+#studio-toggle-notes { position: relative; }
+#studio-toggle-notes .ti { position: absolute; inset: 12px; transition: opacity .2s, transform .24s; }
+#studio-toggle-notes .ti-eye-on { opacity: 1; transform: scale(1); }
+#studio-toggle-notes .ti-eye-off { opacity: 0; transform: scale(.6); }
+#studio-toggle-notes.is-hidden-notes .ti-eye-on { opacity: 0; transform: scale(.6); }
+#studio-toggle-notes.is-hidden-notes .ti-eye-off { opacity: 1; transform: scale(1); }
 
 /* 首页后台持久化画布预览层 */
 .studio-canvas-bg {

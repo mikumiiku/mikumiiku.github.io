@@ -43,7 +43,18 @@
 <header class="site-header">
   {{if ne .Title "主页"}}<a class="brand home-wordmark" href="/"><span class="brand-mark" aria-hidden="true"></span><span>主页</span></a>{{end}}
   <div class="header-actions">{{if ne .Title "主页"}}<nav class="site-nav" aria-label="主导航"><a href="/games/" {{if eq .Title "小游戏"}}aria-current="page"{{end}}>小游戏</a><a href="/about" {{if eq .Title "关于"}}aria-current="page"{{end}}>关于</a></nav>{{end}}
-  {{if eq .Title "主页"}}<div class="hero-actions" id="hero-actions">
+  {{if eq .Title "主页"}}<div class="studio-header-actions">
+    <button id="studio-toggle-notes" class="hero-btn" type="button" hidden aria-label="隐藏便签" aria-pressed="false" title="隐藏或显示便签">
+      <span class="ti ti-eye-on" style="--icon:url(/static/vendor/bootstrap-icons/eye.svg?v={{.Ver}})" aria-hidden="true"></span>
+      <span class="ti ti-eye-off" style="--icon:url(/static/vendor/bootstrap-icons/eye-slash.svg?v={{.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button id="studio-add-note" class="hero-btn" type="button" aria-label="新建便签" title="新建便签">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/plus.svg?v={{.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button id="studio-open-canvas" class="hero-btn" type="button" aria-label="自由画布" aria-pressed="false" title="自由画布">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/pencil.svg?v={{.Ver}})" aria-hidden="true"></span>
+    </button>
+  </div><div class="hero-actions" id="hero-actions">
     <button id="bg-reset" class="hero-btn hero-reset" type="button" aria-label="恢复默认背景图" title="恢复默认背景图">
       <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/arrow-counterclockwise.svg?v={{.Ver}})" aria-hidden="true"></span>
     </button>
