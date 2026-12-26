@@ -32,4 +32,14 @@ pyftsubset EBGaramond[wght].ttf \
 
 `home.css` 里的 `@font-face` 用的是不带版本指纹的路径（CSS 文件里拿不到模板的 `{{.Ver}}`），
 静态资源响应头为 `max-age=604800`。字体文件若要更换内容，**必须同时改文件名**，
-否则老访客最多一周内仍用缓存副本。同样的情况chat.css 里引用 chevron-down.svg 时已存在。
+否则老访客最多一周内仍用缓存副本。
+
+---
+
+# Noto Serif SC 中文标题子集（自托管）
+
+- 文件：`noto-serif-sc-subset-450.woff2`（175.7KB，498 个站内标题与界面常用汉字及中文标点，字重实例化为 450）
+- 字体：Noto Serif SC（思源宋体简体中文），Google / Adobe，SIL Open Font License 1.1
+- 上游：Google Fonts 官方仓库 `NotoSerifSC[wght].ttf`
+  - `https://raw.githubusercontent.com/google/fonts/main/ofl/notoserifsc/NotoSerifSC%5Bwght%5D.ttf`
+- 用途：与 `EB Garamond` 搭配构成 `--font-display`，确保 Windows 等未预装思源宋体的设备在标题与展签处不再回落到中易宋体（SimSun）。

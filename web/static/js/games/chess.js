@@ -111,6 +111,7 @@
   function commit(move) {
     if(checkConflict() || data.session.result || review!==null) return;
     var made=game.move(move); if(!made) return;
+    if(M.sfx) M.sfx.stone(!!made.captured);
     data.session.moves.push(made.san); selected=null; settle(E.result(game)); persist(); render(); think();
   }
   function think() {

@@ -27,16 +27,17 @@ func exportSite(outDir, ver string) error {
 		{
 			rel:  "index.html",
 			tmpl: navTmpl,
-			data: ViewData{Title: "主页", Items: navItems},
+			data: ViewData{Title: "主页", Items: navItems, GamesMeta: gamesOrder},
 		},
 		{
 			rel:  filepath.Join("games", "index.html"),
 			tmpl: gamesTmpl,
 			data: ViewData{
-				Title:     "小游戏",
-				Platform:  PlatformAll,
-				Games:     gamesOrder,
-				GamesMeta: gamesOrder,
+				Title:      "小游戏",
+				Platform:   PlatformAll,
+				Games:      gamesOrder,
+				GameGroups: gameGroupsForPlatform(PlatformAll),
+				GamesMeta:  gamesOrder,
 			},
 		},
 		{

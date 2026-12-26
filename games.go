@@ -18,12 +18,20 @@ const (
 type Game struct {
 	ID          string   `json:"id"`        // URL 与存档命名空间使用的稳定标识，上线后不可更改
 	Title       string   `json:"title"`     // 展示名
+	Category    string   `json:"category"`  // 策展分区：board / table / arcade
 	Tagline     string   `json:"tagline"`   // 首页卡片一句话简介
-	Icon        string   `json:"icon"`      // 卡片图标（emoji）
+	Icon        string   `json:"icon"`      // 卡片图标（SVG 文件名）
 	Accent      string   `json:"accent"`    // 卡片主题色（莫奈色板取色）
 	Platforms   []string `json:"platforms"` // 适配的平台：desktop / mobile，两者都有表示通用
 	HintDesktop string   `json:"hint_desktop"`
 	HintMobile  string   `json:"hint_mobile"`
+}
+
+// GameGroup 是作品目录页的一个策展分区。
+type GameGroup struct {
+	ID    string
+	Title string
+	Games []Game
 }
 
 func (g Game) Badge() string {
@@ -81,101 +89,101 @@ func (g Game) Hint(p string) string {
 	return g.HintDesktop
 }
 
-// gamesOrder 决定首页展示顺序。Icon 是 web/static/img/ 下的图标文件名（game-icons.net）。
+// gamesOrder 决定首页展示顺序。Icon 是 web/static/img/ 下的图标文件名。
 var gamesOrder = []Game{
 	{
-		ID: "mahjong", Title: "四川麻将", Icon: "domino-tiles", Accent: "#306838",
+		ID: "mahjong", Title: "四川麻将", Category: "table", Icon: "domino-tiles", Accent: "#2d6a5e",
 		Tagline:     "一人对战三位电脑，换三张、定缺，血战到底。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击选牌，再点击出牌；Enter 出牌。碰、杠、胡按提示操作，进度自动保存在本机。",
 		HintMobile:  "轻触选牌，再点出牌；换三张需选同花色的三张牌。进度自动保存。",
 	},
 	{
-		ID: "doudizhu", Title: "斗地主", Icon: "card-pick", Accent: "#306838",
+		ID: "doudizhu", Title: "斗地主", Category: "table", Icon: "card-pick", Accent: "#b35c44",
 		Tagline:     "一人对战两位电脑，抢地主翻倍，先出完牌的一方获胜。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击选牌，Enter 出牌，空格不出。",
 		HintMobile:  "轻触选牌，再点出牌。",
 	},
 	{
-		ID: "chess", Title: "国际象棋", Icon: "chess-knight", Accent: "#306838",
+		ID: "chess", Title: "国际象棋", Category: "board", Icon: "chess-knight", Accent: "#3f5f7a",
 		Tagline:     "将死对方国王，支持人机与同屏双人。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击棋子，再点击目标格走棋；方向键选择格子，Enter 或空格确认。",
 		HintMobile:  "轻触棋子查看可走位置，再轻触目标格走棋。",
 	},
 	{
-		ID: "gomoku", Title: "五子棋", Icon: "go", Accent: "#306838",
+		ID: "gomoku", Title: "五子棋", Category: "board", Icon: "go", Accent: "#4f7858",
 		Tagline:     "连成五子即可获胜，支持人机与同屏双人。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击交叉点落子；棋盘内可用方向键移动，Enter 或空格落子。",
 		HintMobile:  "轻触交叉点落子；可开启「确认后落子」，滑动棋盘可滚动页面。",
 	},
 	{
-		ID: "go", Title: "围棋", Icon: "encirclement", Accent: "#bfa64f",
+		ID: "go", Title: "围棋", Category: "board", Icon: "encirclement", Accent: "#b89c4a",
 		Tagline:     "通过围地和提子取胜，支持全尺寸人机与同屏双人。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击交叉点落子；棋盘内可用方向键移动，Enter 或空格落子。双方连续停一手后核对死子并计分。",
 		HintMobile:  "9 路轻触直接落子；13 路和 19 路先选点，再核对局部放大图并确认落子。",
 	},
 	{
-		ID: "connect6", Title: "六子棋", Icon: "connect6", Accent: "#3d7463",
+		ID: "connect6", Title: "六子棋", Category: "board", Icon: "connect6", Accent: "#2a679c",
 		Tagline:     "首手黑落一子，之后每回合双方各落两子，先连成六子获胜。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击交叉点落子；棋盘内可用方向键移动，Enter 或空格落子。电脑提供菜、中等马、神三档难度。",
 		HintMobile:  "轻触棋盘选点，核对局部放大图后确认落子；首手黑 1 子，之后每回合各落 2 子。",
 	},
 	{
-		ID: "sandstrike", Title: "沙城突击", Icon: "crossed-pistols", Accent: "#b7a468",
+		ID: "sandstrike", Title: "沙城突击", Category: "arcade", Icon: "crossed-pistols", Accent: "#b58c52",
 		Tagline:     "第一人称 3D 枪战，利用掩体完成三轮清场。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "WASD 移动，鼠标瞄准，左键或空格射击，右键切换开镜，R 换弹，C 切换蹲下，Shift 奔跑，1—4 切换武器，G 投雷，Esc 暂停。主武器可在开局或暂停时选择。",
 		HintMobile:  "左侧按钮移动，拖动场景瞄准，右侧按钮射击、蹲下、开镜或投雷，下方切换武器和换弹。建议横屏或全屏游玩。",
 	},
 	{
-		ID: "2048", Title: "2048", Icon: "number-2", Accent: "#7fa3b8",
+		ID: "2048", Title: "2048", Category: "arcade", Icon: "number-2", Accent: "#5882a8",
 		Tagline:     "滑动合并相同的数字，合成 2048。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "方向键 / WASD 滑动棋盘，R 键重开；中途退出会自动存档。",
 		HintMobile:  "向四个方向滑动棋盘；中途退出会自动存档，回来接着玩。",
 	},
 	{
-		ID: "snake", Title: "贪吃蛇", Icon: "snake", Accent: "#86a678",
+		ID: "snake", Title: "贪吃蛇", Category: "arcade", Icon: "snake", Accent: "#6f9660",
 		Tagline:     "吃食物变长，撞到自己就结束。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "方向键 / WASD 转向，越吃越快。",
 		HintMobile:  "在棋盘上向任意方向滑动转向，越吃越快。",
 	},
 	{
-		ID: "squek", Title: "雀蛇", Icon: "domino-tiles", Accent: "#a8523f",
+		ID: "squek", Title: "雀蛇", Category: "table", Icon: "squek", Accent: "#a8523f",
 		Tagline:     "四条蛇在场上抢麻将，先凑成胡牌的一方获胜。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "方向键 / WASD 转向，吃到牌后在 5 秒内点手牌打出一张；Esc 暂停。",
 		HintMobile:  "在地图上滑动转向，吃到牌后轻触手牌打出一张。",
 	},
 	{
-		ID: "memory", Title: "记忆翻牌", Icon: "card-pick", Accent: "#d98aa9",
+		ID: "memory", Title: "记忆翻牌", Category: "arcade", Icon: "memory-cards", Accent: "#b8708d",
 		Tagline:     "翻牌找出所有成对的花。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "点击卡片翻牌，连开两张相同的花即配对成功。",
 		HintMobile:  "轻触卡片翻牌，连开两张相同的花即配对成功。",
 	},
 	{
-		ID: "minesweeper", Title: "扫雷", Icon: "land-mine", Accent: "#8a76b8",
+		ID: "minesweeper", Title: "扫雷", Category: "arcade", Icon: "land-mine", Accent: "#7c7fa5",
 		Tagline:     "按格上的数字推理，找出所有地雷。",
 		Platforms:   []string{PlatformDesktop, PlatformMobile},
 		HintDesktop: "左键翻开格子，右键插旗标记地雷。",
 		HintMobile:  "轻触翻开格子；长按或开启「旗子模式」后轻触插旗。",
 	},
 	{
-		ID: "tetris", Title: "俄罗斯方块", Icon: "t-brick", Accent: "#c9a86a",
+		ID: "tetris", Title: "俄罗斯方块", Category: "arcade", Icon: "t-brick", Accent: "#ad8b48",
 		Tagline:     "移动、旋转方块，铺满一行即可消除。",
 		Platforms:   []string{PlatformDesktop},
 		HintDesktop: "← → 移动，↑ 旋转，↓ 加速，空格直落，P 暂停。",
 		HintMobile:  "键盘游戏：请用带键盘的设备游玩。",
 	},
 	{
-		ID: "swipe", Title: "指尖快划", Icon: "arrow-cluster", Accent: "#4f7a68",
+		ID: "swipe", Title: "指尖快划", Category: "arcade", Icon: "arrow-cluster", Accent: "#3d7d74",
 		Tagline:     "30 秒内按箭头方向快速滑动，连击越长分越多。",
 		Platforms:   []string{PlatformMobile},
 		HintDesktop: "触屏游戏：请用手机或平板游玩。",
@@ -200,6 +208,31 @@ func gamesForPlatform(p string) []Game {
 		}
 	}
 	return out
+}
+
+func gameGroupsForPlatform(p string) []GameGroup {
+	defs := []struct {
+		id    string
+		title string
+	}{
+		{id: "board", title: "棋类对弈"},
+		{id: "table", title: "牌桌游艺"},
+		{id: "arcade", title: "街机与益智"},
+	}
+	filtered := gamesForPlatform(p)
+	var groups []GameGroup
+	for _, d := range defs {
+		var items []Game
+		for _, g := range filtered {
+			if g.Category == d.id {
+				items = append(items, g)
+			}
+		}
+		if len(items) > 0 {
+			groups = append(groups, GameGroup{ID: d.id, Title: d.title, Games: items})
+		}
+	}
+	return groups
 }
 
 var mobileUARe = regexp.MustCompile(`(?i)android|iphone|ipad|ipod|mobile|windows phone|webos|blackberry|opera mini|iemobile`)
@@ -246,5 +279,6 @@ type NavItem struct {
 
 // navItems 决定导航页展示顺序。
 var navItems = []NavItem{
-	{Name: "小游戏", Icon: "gamepad", Href: "/games/", Accent: "#4f7a68"},
+	{Name: "小游戏", Desc: "棋牌对弈与街机益智", Icon: "gamepad", Href: "/games/", Accent: "#2a679c"},
+	{Name: "关于", Desc: "开源署名与本地存储说明", Icon: "info", Href: "/about", Accent: "#7c7fa5"},
 }

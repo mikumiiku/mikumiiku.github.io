@@ -11,7 +11,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#e7f0ef" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17262e" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23306838'/><text x='50' y='70' font-size='52' text-anchor='middle'>🏠</text></svg>">
+<link rel="icon" type="image/svg+xml" href="/static/img/favicon.svg?v={{.Ver}}">
 <script>
 (function () {
   try {
@@ -41,8 +41,8 @@
 </head>
 <body{{if eq .Title "主页"}} class="is-home"{{else if eq .Game.ID "gomoku"}} class="is-gomoku"{{else if eq .Game.ID "go"}} class="is-go"{{else if eq .Game.ID "connect6"}} class="is-connect6"{{end}}>
 <header class="site-header">
-  {{if ne .Title "主页"}}<a class="brand home-wordmark" href="/">主页</a>{{end}}
-  <div class="header-actions">{{if ne .Title "主页"}}<nav class="site-nav" aria-label="主导航"><a href="/about" {{if eq .Title "关于"}}aria-current="page"{{end}}>关于</a></nav>{{end}}
+  {{if ne .Title "主页"}}<a class="brand home-wordmark" href="/"><span class="brand-mark" aria-hidden="true"></span><span>主页</span></a>{{end}}
+  <div class="header-actions">{{if ne .Title "主页"}}<nav class="site-nav" aria-label="主导航"><a href="/games/" {{if eq .Title "小游戏"}}aria-current="page"{{end}}>小游戏</a><a href="/about" {{if eq .Title "关于"}}aria-current="page"{{end}}>关于</a></nav>{{end}}
   {{if eq .Title "主页"}}<div class="hero-actions" id="hero-actions">
     <button id="bg-reset" class="hero-btn hero-reset" type="button" aria-label="恢复默认背景图" title="恢复默认背景图">
       <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/arrow-counterclockwise.svg?v={{.Ver}})" aria-hidden="true"></span>
@@ -51,6 +51,10 @@
       <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/images.svg?v={{.Ver}})" aria-hidden="true"></span>
     </button>
   </div>{{end}}
+  <button id="sound-toggle" class="sound-toggle" type="button" aria-label="关闭页面音效" aria-pressed="true" title="关闭音效">
+    <span class="ti ti-sound-on" style="--icon:url(/static/vendor/bootstrap-icons/volume-up.svg?v={{.Ver}})" aria-hidden="true"></span>
+    <span class="ti ti-sound-off" style="--icon:url(/static/vendor/bootstrap-icons/volume-mute.svg?v={{.Ver}})" aria-hidden="true"></span>
+  </button>
   <button id="theme-toggle" class="theme-toggle" type="button" aria-label="亮暗模式" aria-pressed="false" title="切换亮暗模式">
     <span class="ti ti-moon" style="--icon:url(/static/vendor/bootstrap-icons/moon-stars.svg?v={{.Ver}})" aria-hidden="true"></span>
     <span class="ti ti-sun" style="--icon:url(/static/vendor/bootstrap-icons/sun.svg?v={{.Ver}})" aria-hidden="true"></span>
@@ -67,5 +71,6 @@
 <script src="/static/js/core/store.js?v={{.Ver}}"></script>
 <script src="/static/js/core/schemas.js?v={{.Ver}}"></script>
 <script src="/static/js/core/common.js?v={{.Ver}}"></script>
+<script src="/static/js/core/sound.js?v={{.Ver}}"></script>
 {{block "page_scripts" .}}{{end}}
 {{end}}

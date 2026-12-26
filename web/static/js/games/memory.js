@@ -104,6 +104,7 @@
     startTimer();
     playing = true;
     card.classList.add('open');
+    if (M.sfx) M.sfx.card();
     cardLabel(card, Array.prototype.indexOf.call(grid.children, card), DIFFS[diff].cols);
     if (!first) {
       first = { card: card, icon: icon };
@@ -116,9 +117,10 @@
       card.classList.add('done');
       first = null;
       matched += 1;
+      if (M.sfx) M.sfx.merge(matched - 1);
       refreshLabels();
       M.announce('配对成功：' + (card.dataset.iconName || '花'), true);
-      if (matched === pairs) win();
+      if (matched === pairs) { if (M.sfx) M.sfx.win(); win(); }
     } else {
       lock = true;
       var a = first.card, b = card;

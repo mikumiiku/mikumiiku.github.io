@@ -12,17 +12,18 @@ import (
 
 // ViewData 是导航页 / 游戏页 / 关于页共用的模板数据。
 type ViewData struct {
-	Title     string
-	Platform  string    // 当前展示视角：desktop / mobile / all（游戏集合页用）
-	Items     []NavItem // 导航页条目
-	Games     []Game    // 已按视角过滤的游戏
-	GamesMeta []Game    // 全部游戏元数据（集合页 JS 用，模板里输出为 JS 数组字面量）
-	Game      Game
-	Hint      string
-	Mismatch  bool // 当前视角与游戏适配平台不符
-	Scripts   []string
-	Ver       string // 静态资源版本（二进制 mtime 或构建版本号），用于缓存失效
-	Static    bool   // 静态站点导出模式：由前端脚本根据 UA 适配设备
+	Title      string
+	Platform   string      // 当前展示视角：desktop / mobile / all（游戏集合页用）
+	Items      []NavItem   // 导航页条目
+	Games      []Game      // 已按视角过滤的游戏
+	GameGroups []GameGroup // 按策展分区组织的游戏列表
+	GamesMeta  []Game      // 全部游戏元数据（集合页与主页最近游玩用）
+	Game       Game
+	Hint       string
+	Mismatch   bool // 当前视角与游戏适配平台不符
+	Scripts    []string
+	Ver        string // 静态资源版本（二进制 mtime 或构建版本号），用于缓存失效
+	Static     bool   // 静态站点导出模式：由前端脚本根据 UA 适配设备
 }
 
 var (
@@ -68,8 +69,9 @@ func navHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	render(w, navTmpl, ViewData{
-		Title: "主页",
-		Items: navItems,
+		Title:     "主页",
+		Items:     navItems,
+		GamesMeta: gamesOrder,
 	})
 }
 
@@ -81,10 +83,11 @@ func gamesHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	p := autoDetectPlatform(r)
 	render(w, gamesTmpl, ViewData{
-		Title:     "小游戏",
-		Platform:  p,
-		Games:     gamesForPlatform(p),
-		GamesMeta: gamesOrder,
+		Title:      "小游戏",
+		Platform:   p,
+		Games:      gamesForPlatform(p),
+		GameGroups: gameGroupsForPlatform(p),
+		GamesMeta:  gamesOrder,
 	})
 }
 

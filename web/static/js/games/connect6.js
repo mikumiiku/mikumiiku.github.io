@@ -328,6 +328,14 @@
     if (conflict) return false;
     var next = E.play(session.moves, i); if (!next) return false;
     session.moves.push(i); state = next; session.result = state.result; preview = -1; cursor = i; animatedIndex = i;
+    if (M.sfx) {
+      if (state.result !== null) {
+        var win = state.result === session.human || session.settings.mode === 'local';
+        if (state.result === 0) M.sfx.stone(true);
+        else if (win) M.sfx.win();
+        else M.sfx.lose();
+      } else M.sfx.stone(state.turn === 1);
+    }
     settle(); save(); render();
     if (!skipSchedule) schedule();
     return true;

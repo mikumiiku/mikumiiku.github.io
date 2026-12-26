@@ -176,6 +176,12 @@
     if (conflict) return;
     var next = E.play(session.moves, i); if (!next) return;
     session.moves.push(i); state = next; session.result = state.result; preview = hint = -1; cursor = i;
+    if (M.sfx) {
+      if (state.result !== null && state.result !== 0) {
+        if (session.settings.mode === 'local' || state.result === session.human) M.sfx.win();
+        else M.sfx.lose();
+      } else M.sfx.stone(state.turn === 1);
+    }
     settle(); save(); render(); schedule();
   }
   function select(i) {

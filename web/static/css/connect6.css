@@ -244,19 +244,19 @@
 .c6-cfg-label { font-size: 13px; font-weight: 500; color: var(--ink); }
 .c6-cfg-hint { font-size: 12px; color: var(--ink-soft); margin-top: 2px; display: block; }
 
-/* 顺滑滑动 Switch */
+/* 建筑直角滑轨 Switch */
 .c6-switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; flex: 0 0 auto; }
 .c6-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .c6-switch-track {
-  width: 44px; height: 24px; border-radius: 999px;
+  width: 42px; height: 22px; border-radius: 0;
   background: var(--surface-sunk-deep); border: 1px solid var(--rule);
-  position: relative; transition: background-color 240ms var(--c6-ease-out), border-color 240ms var(--c6-ease-out);
+  position: relative; transition: background-color 220ms var(--c6-ease-out), border-color 220ms var(--c6-ease-out);
 }
 .c6-switch-track::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  box-shadow: 0 1px 3px var(--shadow);
-  transition: transform 300ms var(--c6-ease-spring);
+  content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 0;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  box-shadow: 0 1px 3px var(--shadow), inset 0 1px 0 var(--rim);
+  transition: transform 280ms var(--c6-ease-spring), border-color 220ms var(--c6-ease-out);
 }
 .c6-switch input:checked + .c6-switch-track { background: var(--pond); border-color: var(--pond); }
 .c6-switch input:checked + .c6-switch-track::after { transform: translateX(20px); border-color: transparent; }

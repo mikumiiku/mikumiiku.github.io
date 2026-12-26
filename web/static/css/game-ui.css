@@ -1,6 +1,6 @@
 /* 单屏游戏工作区与统一极简设置弹窗样式；颜色全部来自 home.css tokens。 */
 body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
-.is-game > .site-header { flex: 0 0 auto; padding-block: 8px; }
+.is-game > .site-header { flex: 0 0 auto; padding-block: 10px; }
 .is-game .page { width: 100%; max-width: none; flex: 1; min-height: 0; padding: 0 12px max(8px, env(safe-area-inset-bottom)); }
 .is-game .game-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; }
 .is-game .game-shell > .game-title-row { display: none; }
@@ -141,7 +141,7 @@ body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
 .ui-seg-btn:active { transform: scale(.95); }
 .ui-seg-btn.active { color: var(--ink); font-weight: 600; }
 
-/* 通用顺滑滑动 Switch 开关 */
+/* 通用建筑直角滑轨 Switch（严格 0px 刀切直角） */
 .ui-switch-row {
   display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between;
   gap: 16px; min-height: 38px; margin: 0 !important; cursor: pointer;
@@ -149,15 +149,15 @@ body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
 }
 .ui-switch-row input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .ui-switch-track {
-  flex: 0 0 auto; width: 44px; height: 24px; border-radius: 999px;
+  flex: 0 0 auto; width: 42px; height: 22px; border-radius: 0;
   background: var(--surface-sunk-deep); border: 1px solid var(--rule);
-  position: relative; transition: background-color 240ms, border-color 240ms;
+  position: relative; transition: background-color 220ms, border-color 220ms;
 }
 .ui-switch-track::after {
-  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
-  background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-  box-shadow: 0 1px 3px var(--shadow);
-  transition: transform 300ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 0;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+  box-shadow: 0 1px 3px var(--shadow), inset 0 1px 0 var(--rim);
+  transition: transform 280ms cubic-bezier(0.22, 1.28, 0.36, 1), border-color 220ms;
 }
 .ui-switch-row input:checked + .ui-switch-track { background: var(--pond); border-color: var(--pond); }
 .ui-switch-row input:checked + .ui-switch-track::after { transform: translateX(20px); border-color: transparent; }

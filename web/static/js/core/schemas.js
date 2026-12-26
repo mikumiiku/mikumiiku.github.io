@@ -204,17 +204,35 @@
       };
     },
   });
-  // 外观偏好：亮暗主题（'' = 跟随系统）+ 壁纸（dataURL，可能较大，全站只读、仅主页可写）。
-  // 亮暗各存一张：heroImage 亮色、heroImageDark 暗色；null = 该主题用默认油画。
+  // 外观偏好：亮暗主题（'' = 跟随系统）+ 音效开关 + 壁纸（dataURL，亮暗各存一张）。
   D('app', 'appearance', {
-    version: 2,
-    migrations: {1: function (d) {
-      // v1 只有一张图、两个主题共用；升级后两套主题都保持原样，之后各自独立替换。
-      d.heroImageDark = d.heroImage || null;
-      return d;
-    }},
+    version: 3,
+    migrations: {
+      1: function (d) {
+        d.heroImageDark = d.heroImage || null;
+        return d;
+      },
+      2: function (d) {
+        if (typeof d.sound !== 'boolean') d.sound = true;
+        return d;
+      },
+    },
     defaults: function () {
-      return { theme: '', heroImage: null, heroImageDark: null };
+      return { theme: '', sound: true, heroImage: null, heroImageDark: null };
+    },
+  });
+
+  // 主页画室桌面：自由便签与自由画布（本地保存）
+  D('app', 'studio', {
+    version: 1,
+    defaults: function () {
+      return {
+        notes: [],       // [{ id, text, x, y, color, z }]（x/y 为百分比 0..100）
+        notesHidden: false,
+        canvasData: null, // dataURL（PNG）
+        canvasPaper: false,
+        seeded: false,
+      };
     },
   });
 })(window.App);

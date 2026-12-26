@@ -1,4 +1,4 @@
-/* 2048 */
+/* 2048 · 真实滑行位移 + 弹簧合并 + 器物微音效 */
 (function (M) {
   'use strict';
   var stage = M.stage('2048');
@@ -6,91 +6,184 @@
   var SIZE = 4;
 
   var board, score, over, wonShown, moveCount = 0;
+  var tileSeq = 1;
+  var tiles = []; // [{ id, val, r, c, el, merged, isNew }]
+  var dying = [];
+
   var boardEl = document.createElement('div');
   boardEl.className = 'board2048';
-  stage.appendChild(boardEl);
-  var cells = [];
+  var slotsEl = document.createElement('div');
+  slotsEl.className = 'slots2048';
   for (var i = 0; i < SIZE * SIZE; i++) {
-    var c = document.createElement('div');
-    c.className = 'cell2048';
-    boardEl.appendChild(c);
-    cells.push(c);
+    var s = document.createElement('div');
+    s.className = 'slot2048';
+    slotsEl.appendChild(s);
+  }
+  var tilesEl = document.createElement('div');
+  tilesEl.className = 'tiles2048';
+  boardEl.appendChild(slotsEl);
+  boardEl.appendChild(tilesEl);
+  stage.appendChild(boardEl);
+
+  function tileClass(v, extra) {
+    var base = 'tile2048 ' + (v > 2048 ? 'tile-super' : 'tile-' + v);
+    return extra ? base + ' ' + extra : base;
   }
 
-  function tileClass(v) {
-    if (!v) return 'cell2048';
-    if (v > 2048) return 'cell2048 tile tile-super';
-    return 'cell2048 tile tile-' + v;
+  function makeTileObj(val, r, c, isNew) {
+    var el = document.createElement('div');
+    el.className = tileClass(val, isNew ? 'is-new' : '');
+    el.style.setProperty('--r', r);
+    el.style.setProperty('--c', c);
+    var inner = document.createElement('div');
+    inner.className = 'tile2048-inner';
+    inner.textContent = String(val);
+    el.appendChild(inner);
+    tilesEl.appendChild(el);
+    return { id: tileSeq++, val: val, r: r, c: c, el: el, inner: inner };
   }
 
-  function render() {
-    for (var i = 0; i < board.length; i++) {
-      cells[i].className = tileClass(board[i]);
-      cells[i].textContent = board[i] ? board[i] : '';
+  function syncBoardFromTiles() {
+    board = new Array(SIZE * SIZE).fill(0);
+    tiles.forEach(function (t) { board[t.r * SIZE + t.c] = t.val; });
+  }
+
+  function rebuildFromBoard() {
+    tilesEl.innerHTML = '';
+    tiles = [];
+    dying = [];
+    for (var idx = 0; idx < SIZE * SIZE; idx++) {
+      var v = board[idx];
+      if (v) tiles.push(makeTileObj(v, Math.floor(idx / SIZE), idx % SIZE, false));
     }
     M.hud.score(score);
   }
 
   function emptyCells() {
     var r = [];
-    board.forEach(function (v, i) { if (!v) r.push(i); });
+    for (var idx = 0; idx < SIZE * SIZE; idx++) if (!board[idx]) r.push(idx);
     return r;
   }
 
-  function addRandom() {
+  function addRandom(animate) {
     var empty = emptyCells();
     if (!empty.length) return;
-    board[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+    var spot = empty[Math.floor(Math.random() * empty.length)];
+    var val = Math.random() < 0.9 ? 2 : 4;
+    board[spot] = val;
+    tiles.push(makeTileObj(val, Math.floor(spot / SIZE), spot % SIZE, animate !== false));
   }
 
-  /* 每条线的下标按「移动终点在前」排列 */
-  function lineIndices(dir) {
+  function lineCoords(dir) {
     var lines = [];
     for (var i = 0; i < SIZE; i++) {
       var line = [];
       for (var j = 0; j < SIZE; j++) {
-        if (dir === 'left') line.push(i * SIZE + j);
-        else if (dir === 'right') line.push(i * SIZE + (SIZE - 1 - j));
-        else if (dir === 'up') line.push(j * SIZE + i);
-        else line.push((SIZE - 1 - j) * SIZE + i);
+        if (dir === 'left') line.push([i, j]);
+        else if (dir === 'right') line.push([i, SIZE - 1 - j]);
+        else if (dir === 'up') line.push([j, i]);
+        else line.push([SIZE - 1 - j, i]);
       }
       lines.push(line);
     }
     return lines;
   }
 
+  function flushDying() {
+    while (dying.length) {
+      var el = dying.pop();
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }
+  }
+
   function move(dir) {
     if (over) return;
-    var moved = false, gained = 0, reached2048 = false;
-    lineIndices(dir).forEach(function (line) {
-      var vals = line.map(function (i) { return board[i]; }).filter(Boolean);
-      var merged = [];
-      for (var k = 0; k < vals.length; k++) {
-        if (k + 1 < vals.length && vals[k] === vals[k + 1]) {
-          var nv = vals[k] * 2;
-          merged.push(nv);
-          gained += nv;
-          if (nv === 2048) reached2048 = true;
-          k++;
-        } else merged.push(vals[k]);
-      }
-      line.forEach(function (idx, pos) {
-        var nv = merged[pos] || 0;
-        if (board[idx] !== nv) moved = true;
-        board[idx] = nv;
-      });
+    flushDying();
+
+    var grid = new Array(SIZE * SIZE).fill(null);
+    tiles.forEach(function (t) {
+      t.el.classList.remove('is-new', 'is-merged');
+      grid[t.r * SIZE + t.c] = t;
     });
+
+    var moved = false, gained = 0, maxMerged = 0, reached2048 = false;
+    var nextTiles = [];
+    var toRemove = [];
+
+    lineCoords(dir).forEach(function (line) {
+      var items = [];
+      line.forEach(function (rc) {
+        var t = grid[rc[0] * SIZE + rc[1]];
+        if (t) items.push(t);
+      });
+      var outPos = 0;
+      for (var k = 0; k < items.length; k++) {
+        var dest = line[outPos++];
+        var a = items[k];
+        if (k + 1 < items.length && a.val === items[k + 1].val) {
+          var b = items[k + 1];
+          k++;
+          if (a.r !== dest[0] || a.c !== dest[1] || b.r !== dest[0] || b.c !== dest[1]) moved = true;
+          moved = true;
+          // 两个旧块滑向终点，合并成新块
+          a.el.style.setProperty('--r', dest[0]);
+          a.el.style.setProperty('--c', dest[1]);
+          b.el.style.setProperty('--r', dest[0]);
+          b.el.style.setProperty('--c', dest[1]);
+          a.el.style.zIndex = '1';
+          b.el.style.zIndex = '1';
+          toRemove.push(a.el, b.el);
+
+          var nv = a.val * 2;
+          gained += nv;
+          if (nv > maxMerged) maxMerged = nv;
+          if (nv === 2048) reached2048 = true;
+          var mergedTile = makeTileObj(nv, dest[0], dest[1], false);
+          mergedTile.el.style.zIndex = '2';
+          mergedTile.el.classList.add('is-merged');
+          nextTiles.push(mergedTile);
+        } else {
+          if (a.r !== dest[0] || a.c !== dest[1]) moved = true;
+          a.r = dest[0];
+          a.c = dest[1];
+          a.el.style.zIndex = '2';
+          a.el.style.setProperty('--r', dest[0]);
+          a.el.style.setProperty('--c', dest[1]);
+          nextTiles.push(a);
+        }
+      }
+    });
+
     if (!moved) return;
+
+    tiles = nextTiles;
+    syncBoardFromTiles();
+    if (toRemove.length) {
+      toRemove.forEach(function (el) { dying.push(el); });
+      setTimeout(flushDying, 145);
+    }
+
     score += gained;
     moveCount += 1;
-    addRandom();
+    addRandom(true);
+    M.hud.score(score);
+
+    if (M.sfx) {
+      if (maxMerged > 0) M.sfx.merge(Math.max(0, Math.round(Math.log2(maxMerged)) - 2));
+      else M.sfx.step();
+    }
+
     if (reached2048) wonShown = true;
-    render();
     persist();
-    if (reached2048) { showEnd(true); return; }
+    if (reached2048) {
+      if (M.sfx) M.sfx.win();
+      showEnd(true);
+      return;
+    }
     if (isDead()) {
       over = true;
       finishGame();
+      if (M.sfx) M.sfx.lose();
       showEnd(false);
     }
   }
@@ -107,7 +200,6 @@
     return true;
   }
 
-  /* 每步存档：续玩棋局 + 实时刷新纪录 */
   function persist() {
     G.update(function (d) {
       d.session = { board: board.slice(), score: score, won: wonShown, moveCount: moveCount };
@@ -147,13 +239,15 @@
   function newGame() {
     M.clearOverlays(stage);
     board = new Array(SIZE * SIZE).fill(0);
+    tilesEl.innerHTML = '';
+    tiles = [];
+    dying = [];
     score = 0; over = false; wonShown = false; moveCount = 0;
-    addRandom(); addRandom();
-    render();
+    addRandom(true); addRandom(true);
+    M.hud.score(0);
     persist();
   }
 
-  /* 已经有进度时先确认，避免一个按键或一次误点丢掉整局。 */
   function restart() {
     var played = score > 0 || board.filter(Boolean).length > 2;
     if (!played || over) { newGame(); M.toast('已重新开始'); return; }
@@ -175,8 +269,8 @@
       score = s.score || 0;
       over = false;
       wonShown = !!s.won;
-      moveCount = s.moveCount || 0; // 旧存档没有该字段，按 0 计
-      render();
+      moveCount = s.moveCount || 0;
+      rebuildFromBoard();
       M.toast('已恢复上次的进度');
       if (isDead()) {
         over = true;

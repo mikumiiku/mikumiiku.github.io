@@ -1,22 +1,82 @@
 {{define "content"}}
 
 <div class="hero-home" id="hero" aria-hidden="true"></div>
-<h1 class="home-title"><span class="home-wordmark">主页</span></h1>
+<canvas id="studio-canvas-bg" class="studio-canvas-bg" aria-hidden="true"></canvas>
 
-<section class="gallery" aria-label="导航">
-  <h2 class="gallery-title">应用</h2>
-  <ol class="placards">
-    {{range .Items}}
-    <li>
-      <a class="placard" href="{{.Href}}">
-        <span class="icon-chip" style="--accent:{{.Accent}};--icon:url(/static/img/{{.Icon}}.svg?v={{$.Ver}})" aria-hidden="true"></span>
-        <span class="placard-title">{{.Name}}</span>
-        <span class="placard-tagline">{{.Desc}}</span>
-      </a>
-    </li>
-    {{end}}
-  </ol>
-</section>
+<div class="home-rail">
+  <h1 class="home-title"><span class="home-wordmark">主页</span></h1>
+
+  <section class="gallery" aria-label="导航">
+    <h2 class="gallery-title">入口</h2>
+    <ol class="placards">
+      {{range .Items}}
+      <li>
+        <a class="placard" href="{{.Href}}">
+          <span class="icon-chip" style="--accent:{{.Accent}};--icon:url(/static/img/{{.Icon}}.svg?v={{$.Ver}})" aria-hidden="true"></span>
+          <span class="placard-title">{{.Name}}</span>
+          <span class="placard-tagline">{{.Desc}}</span>
+        </a>
+      </li>
+      {{end}}
+    </ol>
+  </section>
+
+  <section id="home-recent" class="home-recent" hidden aria-label="最近玩过">
+    <span class="recent-label">最近玩过</span>
+    <div id="home-recent-list" class="home-recent-list"></div>
+  </section>
+
+  <section class="studio-bar" aria-label="画室桌面">
+    <button id="studio-add-note" class="studio-tool-btn" type="button">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/plus.svg?v={{$.Ver}})" aria-hidden="true"></span>
+      <span>新便签</span>
+    </button>
+    <button id="studio-open-canvas" class="studio-tool-btn" type="button" aria-pressed="false">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/pencil.svg?v={{$.Ver}})" aria-hidden="true"></span>
+      <span>自由画布</span>
+    </button>
+    <button id="studio-toggle-notes" class="studio-tool-btn studio-tool-quiet" type="button" aria-pressed="false" title="隐藏或显示便签">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/eye.svg?v={{$.Ver}})" aria-hidden="true"></span>
+      <span id="studio-toggle-notes-label">隐藏便签</span>
+    </button>
+  </section>
+</div>
+
+<div id="studio-notes" class="studio-notes-layer" aria-label="自由便签墙"></div>
+
+<div id="studio-canvas-layer" class="studio-canvas-layer" hidden role="region" aria-label="自由画布">
+  <canvas id="studio-canvas" class="studio-canvas"></canvas>
+  <div class="studio-canvas-dock" role="toolbar" aria-label="画布工具栏">
+    <div class="studio-swatches" id="studio-swatches" role="group" aria-label="莫奈色板"></div>
+    <span class="studio-sep" aria-hidden="true"></span>
+    <div class="studio-sizes" id="studio-sizes" role="group" aria-label="笔触粗细">
+      <button type="button" class="studio-dock-btn" data-size="2.5" aria-pressed="false" title="细笔">细</button>
+      <button type="button" class="studio-dock-btn active" data-size="5.5" aria-pressed="true" title="中笔">中</button>
+      <button type="button" class="studio-dock-btn" data-size="12" aria-pressed="false" title="粗笔">粗</button>
+    </div>
+    <span class="studio-sep" aria-hidden="true"></span>
+    <button type="button" id="studio-mode-pen" class="studio-dock-icon active" aria-pressed="true" title="画笔" aria-label="画笔">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/pencil.svg?v={{$.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="studio-mode-eraser" class="studio-dock-icon" aria-pressed="false" title="橡皮擦" aria-label="橡皮擦">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/square.svg?v={{$.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="studio-paper-toggle" class="studio-dock-btn" aria-pressed="false" title="切换透明叠画或纯纸画板">纸底</button>
+    <span class="studio-sep" aria-hidden="true"></span>
+    <button type="button" id="studio-undo" class="studio-dock-icon" title="撤销" aria-label="撤销">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/arrow-counterclockwise.svg?v={{$.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="studio-clear" class="studio-dock-icon" title="清空画布" aria-label="清空画布">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/trash.svg?v={{$.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="studio-export" class="studio-dock-icon" title="导出 PNG" aria-label="导出 PNG">
+      <span class="ti" style="--icon:url(/static/vendor/bootstrap-icons/download.svg?v={{$.Ver}})" aria-hidden="true"></span>
+    </button>
+    <button type="button" id="studio-close-canvas" class="studio-dock-btn studio-dock-done" title="收起画布工具栏">完成</button>
+  </div>
+</div>
+
+<script>window.GAMES_META = {{$.GamesMeta}};</script>
 {{end}}
 
 {{define "extra_head"}}<link rel="stylesheet" href="/static/vendor/cropper/cropper.min.css?v={{.Ver}}">{{end}}
@@ -24,4 +84,5 @@
 {{define "page_scripts"}}
 <script src="/static/vendor/cropper/cropper.min.js?v={{.Ver}}"></script>
 <script src="/static/js/nav.js?v={{.Ver}}"></script>
+<script src="/static/js/studio.js?v={{.Ver}}"></script>
 {{end}}

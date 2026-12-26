@@ -198,6 +198,7 @@
       preview = -1; render(); return;
     }
     state = result.state; session.moves = state.moves.slice(); preview = -1; lastError = '';
+    if (M.sfx) M.sfx.stone(state.turn === 1);
     save(); render(); scheduleAI();
   }
   function select(point) {

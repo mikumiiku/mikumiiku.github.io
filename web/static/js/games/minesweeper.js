@@ -147,12 +147,14 @@
 
   function revealAt(x, y) {
     var stack = [{ x: x, y: y }];
+    var opened = 0;
     while (stack.length) {
       var p = stack.pop();
       var c = cells[idx(p.x, p.y)];
       if (c.state !== 'hidden') continue;
       c.state = 'revealed';
       revealed += 1;
+      opened += 1;
       paint(c);
       if (c.adj === 0 && !c.mine) {
         neighbors(p.x, p.y).forEach(function (n) {
@@ -160,6 +162,7 @@
         });
       }
     }
+    if (opened > 0 && M.sfx) M.sfx.step();
   }
 
   /* 格子是按钮，aria-label 会覆盖可见文字，因此位置与状态必须一起写进标签。 */
@@ -193,6 +196,7 @@
     if (!started) { /* 未开局也允许先插旗，但布雷仍等首次翻开 */ }
     c.state = c.state === 'flagged' ? 'hidden' : 'flagged';
     flags += c.state === 'flagged' ? 1 : -1;
+    if (M.sfx) M.sfx.click();
     paint(c);
     setMineHud();
   }
@@ -200,6 +204,7 @@
   function hitMine(c) {
     over = true;
     stopTimer();
+    if (M.sfx) M.sfx.lose();
     G.update(function (d) { d.stats.games += 1; });
     cells.forEach(function (cc) {
       if (cc.mine && cc.state === 'hidden') { cc.state = 'revealed'; paint(cc); }
@@ -219,6 +224,7 @@
     if (revealed !== cols * rows - mines) return;
     over = true;
     stopTimer();
+    if (M.sfx) M.sfx.win();
     cells.forEach(function (c) {
       if (c.mine && c.state !== 'flagged') { c.state = 'flagged'; paint(c); }
     });
