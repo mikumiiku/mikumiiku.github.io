@@ -40,11 +40,6 @@ func exportSite(outDir, ver string) error {
 			},
 		},
 		{
-			rel:  filepath.Join("home", "index.html"),
-			tmpl: chatTmpl,
-			data: ViewData{Title: "AI 对话"},
-		},
-		{
 			rel:  filepath.Join("about", "index.html"),
 			tmpl: aboutTmpl,
 			data: ViewData{Title: "关于"},

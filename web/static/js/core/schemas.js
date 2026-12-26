@@ -192,17 +192,6 @@
     bestText: function (b) { return b && b.score > 0 ? b.score + ' 分' : null; },
   });
 
-  D('app', 'chat', {
-    version: 2,
-    migrations: {1: function (d) {
-      d.settings.profiles.forEach(function (p) { p.models = p.model ? [p.model] : []; p.reasoning = ''; });
-      return d;
-    }},
-    defaults: function () {
-      return {best: {}, stats: {}, settings: {profiles: [], selected: ''}, session: {active: '', threads: []}};
-    },
-  });
-
   /* —— App 级槽位（跨游戏） —— */
 
   // 游玩足迹：首页「最近在玩」条

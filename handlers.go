@@ -30,12 +30,10 @@ var (
 	gamesTmpl    *template.Template
 	gameTmpl     *template.Template
 	aboutTmpl    *template.Template
-	chatTmpl     *template.Template
 	notFoundTmpl *template.Template
 )
 
 func initTemplates(fsys embed.FS) {
-	chatTmpl = template.Must(template.ParseFS(fsys, "web/templates/layout.html", "web/templates/chat.html"))
 	navTmpl = template.Must(template.ParseFS(fsys,
 		"web/templates/layout.html", "web/templates/nav.html"))
 	gamesTmpl = template.Must(template.ParseFS(fsys,
@@ -172,13 +170,4 @@ func renderNotFound(w http.ResponseWriter) {
 	w.Header().Set("Cache-Control", "no-cache")
 	w.WriteHeader(http.StatusNotFound)
 	w.Write(buf.Bytes())
-}
-
-func chatHandler(w http.ResponseWriter, r *http.Request) {
-	if r.Method != http.MethodGet && r.Method != http.MethodHead {
-		w.WriteHeader(http.StatusMethodNotAllowed)
-		return
-	}
-	w.Header().Set("Referrer-Policy", "no-referrer")
-	render(w, chatTmpl, ViewData{Title: "AI 对话"})
 }

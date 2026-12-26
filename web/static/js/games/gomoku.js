@@ -35,18 +35,12 @@
         <section><h3>显示与落子</h3>
           <label class="gm-check"><input type="checkbox" id="gm-confirm-setting">确认后落子</label><label class="gm-check"><input type="checkbox" id="gm-numbers">显示手数</label>
         </section>
-        <details class="gm-history-section"><summary>本局棋谱 <span id="gm-game-kind"></span></summary><p class="gm-small" id="gm-history-empty">尚未落子</p><ol class="gm-history" id="gm-history" aria-label="落子记录"></ol></details>
-        <details><summary>规则与操作</summary><p>黑棋先行，双方轮流落子。横、竖或斜向连续五颗及以上同色棋子获胜，无禁手。棋盘下满无人获胜则为和棋。</p><p>点击交叉点落子。棋盘获得键盘焦点后，用方向键选择，Enter 或空格落子。开启确认后，可先调整位置再确认。</p><p>人机悔棋会撤回你最近一手及电脑回应。提示只标记位置。使用悔棋或提示的对局单独统计，不计最佳连胜；未完成的对局不计胜负。</p></details>
-        <details><summary>本地战绩</summary><div id="gm-stats"></div><p class="gm-small">只保存在当前浏览器</p></details>
-        <div id="gm-credits"></div>
       </aside>
       </div>
     </dialog>
     <dialog class="gm-dialog" id="gm-dialog" aria-labelledby="gm-dialog-title"><h2 id="gm-dialog-title">开始新局？</h2><p>当前对局将被替换，未完成的对局不计胜负。</p><div class="gm-actions"><button class="btn" id="gm-cancel-new" autofocus>继续本局</button><button class="btn primary" id="gm-accept-new">开始新局</button></div></dialog>`;
   function el(id) { return document.getElementById('gm-' + id); }
   var settingsDialog = el('settings-dialog');
-  var footer = document.querySelector('.site-footer');
-  if (footer) el('credits').appendChild(footer);
   function closeSettings() { if (settingsDialog.open) settingsDialog.close(); }
   el('open-settings').addEventListener('click', function () {
     gesture = null; pointers.clear();
@@ -287,10 +281,12 @@
       button.disabled = conflict || (['first', 'prev'].includes(button.dataset.review) && review === 0) || (['last', 'next'].includes(button.dataset.review) && review === session.moves.length);
     });
     el('new').disabled = conflict;
-    el('game-kind').textContent = session.settings.mode === 'local' ? '双人' : names[session.settings.level];
+    var kindEl = el('game-kind');
+    if (kindEl) kindEl.textContent = session.settings.mode === 'local' ? '双人' : names[session.settings.level];
+    var historyEl = el('history');
     var nextHistoryKey = session.id + ':' + session.moves.join(',') + ':' + review;
-    if (nextHistoryKey !== historyKey) {
-      var historyEl = el('history'), nearBottom = historyEl.scrollHeight - historyEl.scrollTop - historyEl.clientHeight < 35;
+    if (historyEl && nextHistoryKey !== historyKey) {
+      var nearBottom = historyEl.scrollHeight - historyEl.scrollTop - historyEl.clientHeight < 35;
       historyEl.replaceChildren();
       session.moves.forEach(function (i, n) {
         var item = document.createElement('li'); item.textContent = (n + 1) + '. ' + (n % 2 ? '白' : '黑') + ' ' + E.coord(i);
@@ -298,19 +294,22 @@
         if (review === n + 1) item.className = 'gm-current';
         historyEl.appendChild(item);
       });
-      el('history-empty').hidden = session.moves.length > 0;
+      if (el('history-empty')) el('history-empty').hidden = session.moves.length > 0;
       if (nearBottom && review === null) historyEl.scrollTop = historyEl.scrollHeight;
       if (review !== null) { var current = historyEl.querySelector('.gm-current'); if (current) historyEl.scrollTop = Math.max(0, current.offsetTop - historyEl.offsetTop - historyEl.clientHeight / 2); }
       historyKey = nextHistoryKey;
     }
-    el('stats').replaceChildren();
-    var best = document.createElement('p'); best.textContent = '人机最佳连胜：' + data.best.streak; el('stats').appendChild(best);
-    ['ai:easy', 'ai:normal', 'ai:hard', 'local'].forEach(function (k) {
-      var b = data.stats.buckets[k]; if (!b) return;
-      var p = document.createElement('p');
-      p.textContent = (k === 'local' ? '双人：黑胜 ' : names[k.split(':')[1]] + '：胜 ') + b.wins + (k === 'local' ? '，白胜 ' : '，负 ') + b.losses + '，和 ' + b.draws + '；辅助 ' + b.assisted + ' 局';
-      el('stats').appendChild(p);
-    });
+    var statsEl = el('stats');
+    if (statsEl) {
+      statsEl.replaceChildren();
+      var best = document.createElement('p'); best.textContent = '人机最佳连胜：' + data.best.streak; statsEl.appendChild(best);
+      ['ai:easy', 'ai:normal', 'ai:hard', 'local'].forEach(function (k) {
+        var b = data.stats.buckets[k]; if (!b) return;
+        var p = document.createElement('p');
+        p.textContent = (k === 'local' ? '双人：黑胜 ' : names[k.split(':')[1]] + '：胜 ') + b.wins + (k === 'local' ? '，白胜 ' : '，负 ') + b.losses + '，和 ' + b.draws + '；辅助 ' + b.assisted + ' 局';
+        statsEl.appendChild(p);
+      });
+    }
     fitBoard();
   }
   var pointers = new Set(), gesture = null;

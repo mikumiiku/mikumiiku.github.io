@@ -247,5 +247,4 @@ type NavItem struct {
 // navItems 决定导航页展示顺序。
 var navItems = []NavItem{
 	{Name: "小游戏", Icon: "gamepad", Href: "/games/", Accent: "#4f7a68"},
-	{Name: "AI 对话", Icon: "conversation", Href: "/home", Accent: "#4d94cd"},
 }

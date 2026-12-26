@@ -1,15 +1,12 @@
-/* 游戏页共用：控制分层、原生设置弹窗与按剩余视口测量的舞台。 */
+/* 游戏页共用：控制分层、统一极简设置弹窗（弹簧分段 + 平滑开关）与自适应舞台。 */
 (function () {
   'use strict';
   var stage = document.getElementById('stage');
   if (!stage) return;
   var game = stage.dataset.game, shell = stage.closest('.game-shell');
   var ver = new URL(document.currentScript.src).search;
-  document.body.classList.add('is-game');
-  stage.classList.add('unified-stage');
-  // 五子棋/围棋自己的 fitBoard 会在 ResizeObserver 首次回调时加 *-side-info；那次回调可能早于
-  // 本脚本，留下与统一布局冲突的 280px 侧栏列（棋盘左偏）。统一布局下必须清掉。
-  stage.classList.remove('gm-side-info', 'go-side-info');
+  var header = document.querySelector('.site-header'), actions = document.querySelector('.header-actions');
+
   function icon(button, name, label) {
     if (!button) return;
     label = label || button.textContent.trim();
@@ -22,6 +19,127 @@
     if (node && target) target.appendChild(node);
     return node;
   }
+
+  // 把页头返回按钮与游戏名统一移入公共页头
+  var back = shell.querySelector('.back-link');
+  if (back) {
+    icon(back, 'arrow-right', '全部游戏');
+    back.classList.add('game-back');
+    header.insertBefore(back, actions);
+  }
+  var titleRow = shell.querySelector('.game-title-row');
+  if (titleRow) header.insertBefore(titleRow, actions);
+  shell.querySelectorAll('.gomoku-back-row, .go-back-row, .c6-back-row').forEach(function (row) { row.remove(); });
+
+  // 六子棋有独立专注下棋布局与极简设置弹窗，不重复创建 #game-settings
+  if (game === 'connect6') {
+    document.body.classList.add('is-game');
+    window.addEventListener('keydown', function (event) {
+      if (document.querySelector('dialog[open]')) event.stopImmediatePropagation();
+    }, true);
+    return;
+  }
+
+  document.body.classList.add('is-game');
+  stage.classList.add('unified-stage');
+  stage.classList.remove('gm-side-info', 'go-side-info');
+
+  // 将任意设置弹窗里的 <select> 与 checkbox 升级为弹簧分段条与滑动开关，并统一顶栏 × + 底栏「完成」
+  function upgradeControls(root) {
+    if (!root) return;
+    root.querySelectorAll('select:not([data-ui-seg])').forEach(function (sel) {
+      var opts = Array.prototype.slice.call(sel.options);
+      if (opts.length < 2 || opts.length > 5) return;
+      sel.dataset.uiSeg = '1';
+      sel.hidden = true;
+      var seg = document.createElement('div');
+      seg.className = 'ui-seg';
+      seg.style.setProperty('--seg-count', opts.length);
+      seg.setAttribute('role', 'group');
+      var thumb = document.createElement('span');
+      thumb.className = 'ui-seg-thumb';
+      thumb.setAttribute('aria-hidden', 'true');
+      seg.appendChild(thumb);
+      var buttons = opts.map(function (opt, idx) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ui-seg-btn';
+        b.textContent = opt.textContent;
+        b.dataset.value = opt.value;
+        b.addEventListener('click', function () {
+          if (sel.value === opt.value) return;
+          sel.value = opt.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+          sync();
+        });
+        seg.appendChild(b);
+        return b;
+      });
+      function sync() {
+        var idx = Math.max(0, opts.findIndex(function (o) { return o.value === sel.value; }));
+        seg.style.setProperty('--seg-idx', idx);
+        buttons.forEach(function (b, i) {
+          var on = i === idx;
+          b.classList.toggle('active', on);
+          b.setAttribute('aria-pressed', String(on));
+        });
+      }
+      sel.addEventListener('change', sync);
+      sel.parentNode.insertBefore(seg, sel.nextSibling);
+      sel._uiSegSync = sync;
+      sync();
+    });
+    root.querySelectorAll('label:not([data-ui-sw])').forEach(function (lbl) {
+      var cb = lbl.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      lbl.dataset.uiSw = '1';
+      lbl.classList.add('ui-switch-row');
+      var text = lbl.textContent.trim();
+      lbl.textContent = '';
+      var span = document.createElement('span');
+      span.textContent = text;
+      var track = document.createElement('span');
+      track.className = 'ui-switch-track';
+      track.setAttribute('aria-hidden', 'true');
+      lbl.appendChild(span);
+      lbl.appendChild(cb);
+      lbl.appendChild(track);
+    });
+  }
+
+  function enhanceDialog(dlg) {
+    if (!dlg || dlg.dataset.uiEnhanced) return;
+    dlg.dataset.uiEnhanced = '1';
+    var head = dlg.querySelector('header');
+    if (head) {
+      var oldClose = head.querySelector('button');
+      if (oldClose) {
+        oldClose.className = 'ui-icon-close';
+        oldClose.setAttribute('aria-label', '关闭设置');
+        oldClose.innerHTML = '<span class="ti" aria-hidden="true" style="--icon:url(/static/vendor/bootstrap-icons/x-lg.svg' + ver + ')"></span>';
+      }
+    }
+    if (!dlg.querySelector('.ui-modal-foot')) {
+      var foot = document.createElement('footer');
+      foot.className = 'ui-modal-foot';
+      var done = document.createElement('button');
+      done.type = 'button';
+      done.className = 'btn primary';
+      done.textContent = '完成';
+      done.addEventListener('click', function () { dlg.close(); });
+      foot.appendChild(done);
+      dlg.appendChild(foot);
+    }
+    dlg.addEventListener('click', function (event) {
+      if (event.target === dlg) dlg.close();
+    });
+    upgradeControls(dlg);
+    new MutationObserver(function () {
+      upgradeControls(dlg);
+      dlg.querySelectorAll('select[data-ui-seg]').forEach(function (s) { if (s._uiSegSync) s._uiSegSync(); });
+    }).observe(dlg, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+  }
+
   var dialog, content, trigger;
   var prefix = game === 'gomoku' ? 'gm' : game === 'go' ? 'go' : null;
   if (prefix) {
@@ -33,9 +151,6 @@
     move('#' + prefix + '-review', content);
     move('#' + prefix + '-resign', content);
     icon(document.getElementById(prefix + '-undo'), 'arrow-counterclockwise');
-    // 停一手、提示等没有通行图形含义，保留动作文字。
-    // 开始新局后收起设置弹窗，与象棋和其余游戏的重新开始一致；需要确认换代时
-    // 各游戏会自己弹出确认弹窗，那种情况下留到确认之后再收。
     [prefix + '-new', prefix + '-accept-new'].forEach(function (id) {
       var button = document.getElementById(id);
       if (!button) return;
@@ -44,11 +159,12 @@
         if (!others) dialog.close();
       });
     });
+    enhanceDialog(dialog);
   } else if (game !== 'sandstrike') {
     dialog = document.createElement('dialog');
     dialog.className = 'game-settings'; dialog.id = 'game-settings';
     dialog.setAttribute('aria-labelledby', 'game-settings-title');
-    dialog.innerHTML = '<header><h2 id="game-settings-title">设置</h2><button type="button" class="btn" autofocus>完成</button></header><div class="game-settings-content"></div>';
+    dialog.innerHTML = '<header><h2 id="game-settings-title">设置</h2><button type="button" class="ui-icon-close" autofocus></button></header><div class="game-settings-content"></div>';
     stage.appendChild(dialog); content = dialog.lastElementChild;
     trigger = document.createElement('button'); trigger.type = 'button'; trigger.className = 'btn';
     trigger.setAttribute('aria-haspopup', 'dialog'); trigger.setAttribute('aria-controls', dialog.id);
@@ -59,9 +175,8 @@
     if (game === 'chess') {
       var sidebar = stage.querySelector('.chess-sidebar');
       sidebar.appendChild(trigger);
-      ['.chess-new-section', '.chess-history-section', '.chess-rules', '#chess-export', '#chess-resign', '.chess-help'].forEach(function (selector) { move(selector, content); });
-      move('#chess-live', sidebar);
-      stage.querySelector('#chess-history').addEventListener('click', function (event) { if (event.target.closest('button')) dialog.close(); });
+      ['.chess-new-section', '#chess-resign'].forEach(function (selector) { move(selector, content); });
+      stage.querySelectorAll('.chess-history-section, .chess-help, #chess-export').forEach(function (n) { n.hidden = true; });
       icon(document.getElementById('chess-undo'), 'arrow-counterclockwise');
       icon(document.getElementById('chess-flip'), 'arrow-down-up');
       document.getElementById('chess-new').addEventListener('click', function () { dialog.close(); });
@@ -69,37 +184,19 @@
     } else {
       document.getElementById('hud').appendChild(trigger);
       move('[data-hud="best"]', content);
-      // 重新开始会打开难度/开局选项；保留原来的游戏事件处理器。
       move('#btn-restart', content);
       document.getElementById('btn-restart').addEventListener('click', function () { dialog.close(); });
     }
+    enhanceDialog(dialog);
   }
-  if (content) {
-    var hint = move('.hint-line', content);
-    if (hint) hint.classList.add('game-instructions');
-    move('.game-shell > .notice', content);
-    var footer = document.querySelector('body > .site-footer');
-    if (footer) content.appendChild(footer);
-  }
-  icon(shell.querySelector('.back-link'), 'arrow-right', '全部游戏');
-  var back = shell.querySelector('.back-link'); back.classList.add('game-back');
-  var header = document.querySelector('.site-header'), actions = document.querySelector('.header-actions');
-  header.insertBefore(back, actions);
-  // 游戏名随后进页头，游戏页始终有可见的一级标题，不再隐藏 h1。
-  var titleRow = shell.querySelector('.game-title-row');
-  if (titleRow) header.insertBefore(titleRow, actions);
-  shell.querySelectorAll('.gomoku-back-row, .go-back-row').forEach(function (row) { row.remove(); });
 
   if (game === 'sandstrike') {
-    var fpsCredits = document.querySelector('body > .site-footer');
     var fpsObserver = new MutationObserver(function () {
       stage.querySelectorAll('[data-move]:not(.game-icon-button)').forEach(function (button) {
         var rotations = { KeyW: -90, KeyA: 180, KeyS: 90, KeyD: 0 };
         icon(button, 'arrow-right', button.getAttribute('aria-label'));
         button.firstElementChild.style.transform = 'rotate(' + rotations[button.dataset.move] + 'deg)';
       });
-      var help = stage.querySelector('.fps-help');
-      if (help && fpsCredits && !help.contains(fpsCredits)) help.appendChild(fpsCredits);
     });
     fpsObserver.observe(stage, { childList: true, subtree: true });
   }
@@ -118,14 +215,12 @@
       window.App.announce(paused ? '已暂停' : '继续游戏', true);
     });
   }
-  if (content && stage.dataset.instructions) {
-    var instructions = document.createElement('p'); instructions.className = 'game-instructions';
-    instructions.textContent = stage.dataset.instructions; content.appendChild(instructions);
-  }
+
   // 原生弹窗中的按键不能同时驱动背景游戏。
   window.addEventListener('keydown', function (event) {
     if (document.querySelector('dialog[open]')) event.stopImmediatePropagation();
   }, true);
+
   var frame = stage.querySelector('.gm-board-frame, .go-board-frame, .chess-frame');
   var play = stage.querySelector('.gm-play, .go-play, .chess-play');
   var controls = stage.querySelector('.gm-controls, .go-controls, .chess-sidebar');
@@ -138,11 +233,8 @@
       if (frame) {
         var wide = window.innerWidth >= 700;
         stage.classList.toggle('game-side-controls', wide);
-        // 对称预留操作栏空间，棋盘中心始终落在屏幕中轴。
         var width = Math.max(80, rect.width - (wide ? 208 : 0));
         if (game === 'chess') {
-          /* 象棋的棋盘列是 minmax(0,1fr)，高度给的尺寸可能超过列宽（竖屏平板），
-             因此钳制到「布局宽 − 侧栏 304px − 列间距」，避免把页面撑出横向滚动。 */
           var chessLayout = stage.querySelector('.chess-layout');
           var chessCol = chessLayout ? chessLayout.clientWidth - 344 : 0;
           if (chessCol > 80) width = Math.min(width, chessCol);
@@ -168,9 +260,8 @@
           stage.querySelector('.tetris-wrap > .canvas-frame canvas').style.setProperty('width', boardWidth + 'px');
           stage.querySelector('.tetris-wrap > .canvas-frame canvas').style.setProperty('height', boardWidth * 2 + 'px');
         } else if (game === 'squek') {
-        // 雀蛇：棋盘宽高比固定，格子尺寸由 squek.js 按剩余视口换算，这里只给满宽度。
-        stage.style.width = Math.max(80, width) + 'px';
-      } else {
+          stage.style.width = Math.max(80, width) + 'px';
+        } else {
           var extra = stage.querySelector('.swipe-meta');
           var size = Math.floor(Math.min(width, available - (extra ? extra.offsetHeight + 14 : 0)));
           stage.style.width = Math.max(80, size) + 'px';
@@ -179,7 +270,6 @@
     });
   }
   if (frame) {
-    // 将即时控制移至同一布局层，避免它参与棋盘高度计算。
     layout.appendChild(controls);
     controls.classList.add('game-live-controls');
     var observer = new ResizeObserver(fit);

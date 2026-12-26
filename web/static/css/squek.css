@@ -142,10 +142,9 @@
 .sq-tile.is-static { cursor: default; opacity: .8; box-shadow: none; }
 
 /* —— 设置面板里的雀蛇选项 —— */
-.sq-settings { display: flex; flex-direction: column; gap: 12px; }
-.sq-settings .sq-field { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
-.sq-settings select { min-width: 120px; }
-.sq-settings .sq-check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; }
+.sq-settings { display: flex; flex-direction: column; gap: 14px; }
+.sq-settings .sq-field { display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.sq-settings .sq-check { display: flex; align-items: center; gap: 8px; min-height: 38px; font-size: 13px; }
 
 /* —— HUD 图标：数字为主，含义交给图标与读屏标签 —— */
 .hud .ti { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; }

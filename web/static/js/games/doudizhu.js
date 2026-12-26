@@ -22,7 +22,7 @@
   document.querySelector('.dd-control').insertAdjacentHTML('beforeend','<div class="dd-buttons" id="dd-preparation" hidden></div>');
   document.querySelector('.dd-opponents').insertAdjacentHTML('afterend','<div class="dd-public-hands"><div id="dd-public-2" aria-label="电脑左家明牌"></div><div id="dd-public-1" aria-label="电脑右家明牌"></div></div>');
   $('dd-deal').insertAdjacentHTML('beforebegin','<p>3000 分 · 底分 100</p><button id="dd-open-deal">明牌开局 ×5</button>');
-  $('dd-settings').title='设置与战绩';$('dd-settings').setAttribute('aria-label','设置与战绩');
+  $('dd-settings').title='设置';$('dd-settings').setAttribute('aria-label','设置');
   let data, state=null, selected=new Set(), worker=null, request=0, timer=null, busy=false, blocked=false, notice='', hints=[], hintIndex=0;
   try {data=save.load().data; if(data.session) {if(Match.valid(data.session,E)){run=data.session;state=run.round;} else {blocked=true;notice='对局存档无法读取，请导出备份后重新开始。';}}} catch (_) {blocked=true;notice='存档无法读取，请导出备份后重新开始。';}
   if(!data) data={best:{streak:0},stats:{games:0,wins:0,streak:0,points:0},settings:{level:'normal',music:true,sound:true},session:null};
@@ -198,21 +198,35 @@
     if($('dd-again-open'))$('dd-again-open').onclick=()=>{$('dd-dialog').close();begin(true);};
   }
   $('dd-settings').onclick=()=>{
-    open('设置与战绩',`<p class="dd-stats">${data.stats.wins} 胜 / ${data.stats.games} 局　累计 ${data.stats.points} 分</p><div class="dd-audio-settings"><button id="dd-music" aria-pressed="${data.settings.music}">${icon('music-note-beamed')} 背景音乐</button><button id="dd-sound" aria-pressed="${data.settings.sound}">${icon('volume-up')} 音效</button></div><div class="dd-levels" id="dd-setting-levels" role="group" aria-label="新局电脑难度"></div><p>难度在新局生效</p><button class="dd-primary" id="dd-new">${blocked?'重置存档':state?.winner!==null&&state?'查看结算':'重新开始 · 3000 分'}</button>${blocked?'<button id="dd-backup">导出存档</button>':''}`);
-    levelButtons('dd-setting-levels');
-    for(const key of ['music','sound'])$(`dd-${key}`).onclick=()=>{
-      data.settings[key]=!data.settings[key];audio.set(key,data.settings[key]);audio.unlock();
-      $(`dd-${key}`).setAttribute('aria-pressed',String(data.settings[key]));persist();
+    const lvKeys=Object.keys(levels), lvIdx=Math.max(0,lvKeys.indexOf(data.settings.level));
+    open('设置',`
+      <div class="dd-cfg-list">
+        <div class="dd-cfg-row"><span class="dd-cfg-label">电脑难度</span><div class="dd-seg" id="dd-setting-levels" style="--seg-count:${lvKeys.length};--seg-idx:${lvIdx}" role="group" aria-label="电脑难度"><span class="dd-seg-thumb" aria-hidden="true"></span>${lvKeys.map(k=>`<button type="button" class="dd-seg-btn${data.settings.level===k?' active':''}" data-level="${k}" aria-pressed="${data.settings.level===k}">${levels[k]}</button>`).join('')}</div></div>
+        <label class="dd-switch-row"><span>背景音乐</span><input type="checkbox" id="dd-music" ${data.settings.music?'checked':''}><span class="dd-switch-track" aria-hidden="true"></span></label>
+        <label class="dd-switch-row"><span>音效</span><input type="checkbox" id="dd-sound" ${data.settings.sound?'checked':''}><span class="dd-switch-track" aria-hidden="true"></span></label>
+      </div>
+      <div class="dd-dialog-foot"><button id="dd-new">${blocked?'重置存档':state?.winner!==null&&state?'查看结算':'重新开始'}</button>${blocked?'<button id="dd-backup">导出存档</button>':''}<button class="dd-primary" id="dd-done">完成</button></div>`);
+    const seg=$('dd-setting-levels');
+    seg.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{
+      data.settings.level=b.dataset.level;persist();
+      seg.style.setProperty('--seg-idx',lvKeys.indexOf(data.settings.level));
+      seg.querySelectorAll('.dd-seg-btn').forEach(x=>{const on=x.dataset.level===data.settings.level;x.classList.toggle('active',on);x.setAttribute('aria-pressed',String(on));});
+      levelButtons('dd-start-levels');
+    });
+    for(const key of ['music','sound'])$(`dd-${key}`).onchange=()=>{
+      data.settings[key]=$(`dd-${key}`).checked;audio.set(key,data.settings[key]);audio.unlock();persist();
       if(key==='sound'&&data.settings.sound)audio.effect('select');
     };
+    $('dd-done').onclick=()=>$('dd-dialog').close();
     $('dd-new').onclick=()=>{
       if(!blocked&&state&&state.winner!==null){result();return;}
-      open('重新开始？',`<p>${blocked?'重置无法读取的存档。':'放弃当前进度，积分重置为 3000；累计战绩保留。'}</p><div class="dd-buttons"><button id="dd-cancel">取消</button><button class="dd-primary" id="dd-confirm">重新开始</button></div>`);
+      open('重新开始？',`<p>${blocked?'重置无法读取的存档。':'放弃当前进度，积分重置为 3000。'}</p><div class="dd-buttons"><button id="dd-cancel">取消</button><button class="dd-primary" id="dd-confirm">重新开始</button></div>`);
       $('dd-cancel').onclick=()=>$('dd-dialog').close();$('dd-cancel').focus();
       $('dd-confirm').onclick=()=>{if(blocked){blocked=false;notice='';try{raw=localStorage.getItem(key);}catch(_){}data={best:{streak:0},stats:{games:0,wins:0,streak:0,points:0},settings:{level:'normal',music:true,sound:true},session:null};}run=Match.fresh();state=null;$('dd-dialog').close();persist();render();};
     };
     if($('dd-backup'))$('dd-backup').onclick=()=>{const url=URL.createObjectURL(new Blob([raw||''],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='doudizhu-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
   };
+  $('dd-dialog').addEventListener('click',e=>{if(e.target===$('dd-dialog'))$('dd-dialog').close();});
   $('dd-close').onclick=()=>$('dd-dialog').close();$('dd-dialog').addEventListener('close',()=>{audio.active(!!state&&state.winner===null&&!blocked);renderControls();$('dd-settings').focus();schedule();});
   $('dd-deal').onclick=()=>{if(blocked)$('dd-settings').click();else begin();};
   $('dd-open-deal').onclick=()=>{if(blocked)$('dd-settings').click();else begin(true);};

@@ -21,7 +21,6 @@ func TestExportSite(t *testing.T) {
 		"404.html",
 		".nojekyll",
 		filepath.Join("games", "index.html"),
-		filepath.Join("home", "index.html"),
 		filepath.Join("about", "index.html"),
 		filepath.Join("static", "css", "home.css"),
 		filepath.Join("static", "js", "core", "common.js"),
@@ -86,12 +85,14 @@ func TestExportSite(t *testing.T) {
 		}
 	}
 
-	// 验证 AI 对话页保留 no-referrer 元标签
-	chatHTML, err := os.ReadFile(filepath.Join(out, "home", "index.html"))
+	// 验证关于页汇总了开源署名与存储声明
+	aboutHTML, err := os.ReadFile(filepath.Join(out, "about", "index.html"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(chatHTML), `name="referrer" content="no-referrer"`) {
-		t.Error("home/index.html missing no-referrer meta tag")
+	for _, want := range []string{"game-icons.net", "GNU Go 3.8", "localStorage"} {
+		if !strings.Contains(string(aboutHTML), want) {
+			t.Errorf("about/index.html missing %q", want)
+		}
 	}
 }

@@ -67,9 +67,9 @@
 .fps-stage .overlay-title { font: 600 clamp(32px, 4vw, 50px)/1.2 var(--font-body); letter-spacing: 2px; color: var(--fps-ui); margin-bottom: 20px; }
 .fps-stage .overlay-lines { font-size: 14px; line-height: 1.8; color: var(--fps-hud-muted); margin-bottom: 22px; }
 .fps-stage .overlay .choices { justify-content: flex-start; margin-top: 28px; }
-.fps-stage .btn { color: var(--fps-ui); background: var(--fps-hud-shadow); border-color: var(--fps-glass); }
-.fps-stage .btn:hover { background: var(--fps-panel); border-color: var(--fps-ui); }
-.fps-stage .btn.primary { color: var(--fps-rubber); background: var(--fps-alert); border-color: var(--fps-alert); font-weight: 600; }
+.fps-stage .btn { color: var(--fps-ui); background: var(--fps-hud-shadow); border: 0; }
+.fps-stage .btn:hover { background: var(--fps-panel); }
+.fps-stage .btn.primary { color: var(--fps-rubber); background: var(--fps-alert); border: 0; font-weight: 600; }
 .fps-loadout { display: flex; align-items: center; gap: 16px; padding-top: 20px; border-top: 1px solid var(--fps-glass); font-size: 13px; }
 .fps-primary { color-scheme: dark; font: inherit; color: var(--fps-ui); background: var(--fps-panel); border: 1px solid var(--fps-glass); border-radius: var(--radius-1); min-height: 44px; padding: 9px 30px 9px 12px; }
 .fps-help { margin-top: 28px; font-size: 12px; color: var(--fps-hud-muted); }

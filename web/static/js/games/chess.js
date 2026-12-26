@@ -17,7 +17,6 @@
       <div class="chess-actions"><button class="btn" id="chess-undo">${icon('arrow-counterclockwise')}悔棋</button><button class="btn" id="chess-flip">${icon('arrow-down-up')}翻转棋盘</button><button class="btn" id="chess-resign">认输</button><button class="btn" id="chess-export">导出棋谱</button></div></section>
       <section class="chess-new-section"><h3>新局设置</h3><div class="chess-fields"><label for="chess-mode">对战方式</label><select id="chess-mode"><option value="ai">人机对战</option><option value="local">同屏双人</option></select><label for="chess-level">电脑难度</label><select id="chess-level"><option value="easy">轻松</option><option value="normal">标准</option><option value="hard">深入</option></select><label for="chess-color">我的执棋</label><select id="chess-color"><option value="w">白棋先手</option><option value="b">黑棋后手</option></select></div><button class="btn primary" id="chess-new">开始新局</button><p class="chess-small">更改选项后，开始新局生效</p></section>
       <section class="chess-history-section"><div class="chess-history-heading"><h3>本局棋谱</h3><button class="btn" id="chess-live" hidden>返回对局</button></div><p class="chess-small" id="chess-empty">尚未走棋，白方先行。</p><div class="chess-history" id="chess-history" aria-label="棋谱，点击走法查看局面"></div></section>
-      <details class="chess-rules"><summary>规则与操作</summary><p>白方先行，将死对方国王获胜。支持王车易位、吃过路兵，以及兵到达底线后升变为后、车、象或马。</p><p>本游戏采用休闲对局规则：逼和、子力不足、三次重复局面或连续五十回合没有吃子及兵移动时，自动判和。</p><p>方向键移动焦点，Enter 或空格选择与走棋，Esc 取消选择。人机悔棋撤回你的一手及电脑回应，双人撤回一手；终局后可查看棋谱。</p><p>电脑在本机计算，无需账号。难度表示搜索深度，不对应等级分。</p><p id="chess-stats"></p><p class="chess-small">棋子：<a href="https://commons.wikimedia.org/wiki/User:Cburnett/GFDL_images/Chess" rel="noopener">Colin M. L. Burnett</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/" rel="noopener">CC BY-SA 3.0</a>）；规则：<a href="/static/vendor/chess/LICENSE">chess.js（BSD-2-Clause）</a>。</p></details>
     </aside></div>
     <dialog class="chess-dialog" id="chess-confirm" aria-labelledby="chess-confirm-title"><h2 id="chess-confirm-title"></h2><p id="chess-confirm-copy"></p><div class="chess-actions"><button class="btn" id="chess-cancel" autofocus>继续对局</button><button class="btn primary" id="chess-accept"></button></div></dialog>
     <dialog class="chess-dialog" id="chess-promotion" aria-labelledby="chess-promotion-title"><h2 id="chess-promotion-title">选择升变棋子</h2><p>兵已到达底线，选择要变成的棋子。</p><div class="chess-promotion-options" id="chess-promotion-options"></div><button class="btn" id="chess-promotion-cancel">取消走棋</button></dialog>`;
@@ -101,7 +100,7 @@
       el('history').appendChild(line);
     }
     if(review===null) el('history').scrollTop=el('history').scrollHeight;
-    el('stats').textContent='已完成 '+data.stats.games+' 局 · 人机获胜 '+data.stats.wins+' 局 · 和棋 '+data.stats.draws+' 局。';
+    if(el('stats')) el('stats').textContent='已完成 '+data.stats.games+' 局 · 人机获胜 '+data.stats.wins+' 局 · 和棋 '+data.stats.draws+' 局。';
   }
   function settle(result) {
     if (!result || data.session.settled) return;

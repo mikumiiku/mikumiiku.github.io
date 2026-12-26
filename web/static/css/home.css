@@ -395,9 +395,9 @@ html.has-custom-wallpaper .hero-home {
   border: 0; background: transparent;
   color: var(--ink-soft); cursor: pointer;
   display: grid; place-items: center;
-  transition: background .18s;
+  transition: background .18s, color .18s;
 }
-.hero-btn:hover { background: var(--card); color: var(--ink); }
+.hero-btn:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
 .hero-btn .ti { width: 18px; height: 18px; }
 
 /* 重置按钮从更换按钮左侧滑出：整个操作区都是悬停目标，滑出过程中指针不会离开
@@ -461,23 +461,23 @@ html.has-custom-wallpaper .hero-home {
 /* ============================================================
    公共控件
    ============================================================ */
-/* 按钮是方块：圆角只留给真实圆形物体。 */
+/* 按钮无外框线，与主页右上角按钮保持一致的通透质感 */
 .btn {
-  border: var(--rule-w) solid var(--btn-border); background: transparent; color: var(--ink);
+  border: 0; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink);
   padding: var(--space-2) var(--space-4); font-size: var(--step-0);
-  cursor: pointer; transition: background .18s, border-color .18s, color .18s;
+  cursor: pointer; transition: background .18s, color .18s, transform .2s cubic-bezier(0.22, 1.28, 0.36, 1);
   font-family: var(--font-body); min-height: var(--tap-min); border-radius: 0;
 }
-.btn:hover { background: var(--card); border-color: var(--ink-soft); }
-.btn.primary { background: var(--pond); color: var(--on-primary); border-color: var(--pond); }
-.btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-html[data-theme="dark"] .btn:hover { background: var(--hero-light); }
+.btn:hover { background: color-mix(in srgb, var(--ink) 12%, transparent); }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.btn.primary { background: var(--pond); color: var(--on-primary); }
+.btn.primary:hover { background: var(--primary-hover); }
+html[data-theme="dark"] .btn:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+html[data-theme="dark"] .btn.primary:hover { background: var(--primary-hover); }
 
-/* —— 弹窗的唯一壳 ——
-   游戏设置、通用确认、棋类两档、对话页原本各写了一遍（9 处声明）。
-   统一为：直角、细边、一张纸、一档阴影。各游戏文件只保留自己的宽度与内部滚动。 */
+/* —— 弹窗的唯一壳 —— */
 .game-settings, .game-confirm, .gm-dialog, .gm-settings-dialog,
-.go-dialog, .go-settings-dialog, .chess-dialog, .chat-dialog {
+.go-dialog, .go-settings-dialog, .chess-dialog, .c6-dialog, .c6-settings-dialog {
   border: var(--rule-w) solid var(--rule);
   border-radius: 0;
   background: var(--card);
@@ -486,7 +486,7 @@ html[data-theme="dark"] .btn:hover { background: var(--hero-light); }
 }
 .game-settings::backdrop, .game-confirm::backdrop, .gm-dialog::backdrop,
 .gm-settings-dialog::backdrop, .go-dialog::backdrop, .go-settings-dialog::backdrop,
-.chess-dialog::backdrop, .chat-dialog::backdrop { background: var(--scrim); }
+.chess-dialog::backdrop, .c6-dialog::backdrop, .c6-settings-dialog::backdrop { background: var(--scrim); }
 
 /* —— 提示条的唯一形态 ——
    左侧一道强调线 + 极浅底，不做卡片。 */
@@ -530,10 +530,10 @@ html[data-theme="dark"] .btn:hover { background: var(--hero-light); }
 .theme-toggle {
   position: relative; flex: 0 0 auto;
   width: var(--tap-min); height: var(--tap-min); border-radius: 0;
-  border: var(--rule-w) solid var(--rule); background: transparent;
-  color: var(--ink); cursor: pointer; transition: border-color .18s;
+  border: 0; background: transparent;
+  color: var(--ink); cursor: pointer; transition: background .18s;
 }
-.theme-toggle:hover { border-color: var(--ink-soft); }
+.theme-toggle:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .theme-toggle .ti { position: absolute; inset: 10px; transition: transform .5s cubic-bezier(.4, 0, .2, 1), opacity .35s; }
 .theme-toggle .ti-moon { opacity: 1; transform: rotate(0) scale(1); }
 .theme-toggle .ti-sun { opacity: 0; transform: rotate(120deg) scale(0.3); }
@@ -560,8 +560,12 @@ html[data-theme="dark"] .theme-toggle .ti-moon { opacity: 0; transform: rotate(-
 .crop-spacer { flex: 1; }
 
 /* —— 关于页正文 —— */
-.about-body { margin-top: var(--space-5); }
-.about-body p { font-size: var(--step-0); line-height: 1.95; color: var(--ink-soft); max-width: 34em; }
+.about-body { margin-top: var(--space-5); display: flex; flex-direction: column; gap: var(--space-5); }
+.about-section h2 { margin: 0 0 var(--space-2); font-family: var(--font-display); font-weight: 400; font-size: var(--step-2); color: var(--ink); }
+.about-body p { font-size: var(--step-0); line-height: 1.9; color: var(--ink-soft); max-width: 42em; margin: 0 0 var(--space-2); }
+.about-body ul { margin: 0; padding-left: 1.25em; color: var(--ink-soft); font-size: var(--step-0); line-height: 1.95; max-width: 42em; }
+.about-body li + li { margin-top: var(--space-1); }
+.about-body code { font-size: 0.92em; padding: 1px 5px; background: var(--surface-sunk); color: var(--ink); }
 .about-body a { color: var(--accent); }
 
 /* —— 页脚：比纸面再深一档，只放署名 —— */

@@ -1,11 +1,9 @@
-/* 单屏游戏工作区；长设置只在原生弹窗内部滚动。 */
+/* 单屏游戏工作区与统一极简设置弹窗样式；颜色全部来自 home.css tokens。 */
 body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
 .is-game > .site-header { flex: 0 0 auto; padding-block: 8px; }
-.is-game > .site-footer { display: none; }
 .is-game .page { width: 100%; max-width: none; flex: 1; min-height: 0; padding: 0 12px max(8px, env(safe-area-inset-bottom)); }
 .is-game .game-shell { display: flex; flex-direction: column; flex: 1; min-height: 0; width: 100%; max-width: none; margin: 0; padding: 0; }
 .is-game .game-shell > .game-title-row { display: none; }
-/* 游戏名随后由 game-ui.js 移入公共页头：游戏页必须保留可见的一级标题。 */
 .is-game .site-header .game-title-row { display: flex; flex: 0 1 auto; min-width: 0; margin: 0; gap: 8px; justify-content: flex-start; }
 .is-game .site-header .game-title-row .icon-chip-sm { width: 22px; height: 22px; }
 .is-game .site-header .game-heading { font-size: 17px; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -13,17 +11,17 @@ body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
   .is-game .site-header .game-title-row .icon-chip-sm { display: none; }
   .is-game .site-header .game-heading { font-size: 15px; letter-spacing: 0; }
 }
-.is-game .game-shell > .back-link, .is-game .gomoku-back-row, .is-game .go-back-row { height: 36px; flex: 0 0 36px; margin: 0; }
-.is-game .game-back { width: 36px; height: 36px; padding: 8px; display: grid; place-items: center; }
+.is-game .game-shell > .back-link, .is-game .gomoku-back-row, .is-game .go-back-row, .is-game .c6-back-row { height: 36px; flex: 0 0 36px; margin: 0; }
+.is-game .game-back { width: 44px; height: 44px; padding: 10px; display: grid; place-items: center; border: 0; background: transparent; color: var(--ink); transition: background .18s; }
+.is-game .game-back:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .game-back .ti { transform: rotate(180deg); }
-.game-icon-button { display: inline-grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 10px; transition: background .18s, border-color .18s; }
-/* 开关类图标按钮的开启态；`.ti` 用 currentColor 取色，因此同时提亮图标。 */
-.game-icon-button[aria-pressed="true"] {
-  background: color-mix(in srgb, var(--ochre) 32%, transparent);
-  border-color: var(--ochre);
-  color: var(--ink);
-}
+
+/* 所有游戏图标按钮：无外框、静息透明、悬停柔和提亮（与 / 右上角按钮一致） */
+.game-icon-button { display: inline-grid; place-items: center; width: 44px; min-width: 44px; height: 44px; padding: 10px; border: 0; background: transparent; color: var(--ink); transition: background .18s, transform .22s cubic-bezier(0.22, 1.28, 0.36, 1); }
+.game-icon-button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.game-icon-button[aria-pressed="true"] { background: color-mix(in srgb, var(--ochre) 28%, transparent); color: var(--ink); }
 .game-icon-button .ti { width: 20px; height: 20px; background: currentColor; mask: var(--icon) center / contain no-repeat; -webkit-mask: var(--icon) center / contain no-repeat; }
+
 .is-game .hud { flex: 0 0 auto; width: fit-content; max-width: 100%; margin: 0 auto 8px; gap: 8px; padding: 0; }
 .is-game [hidden] { display: none !important; }
 .is-game .unified-stage { min-height: 0 !important; margin: 0 auto; max-width: 100%; flex: 0 0 auto; }
@@ -51,24 +49,142 @@ body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
 .is-game .game-side-controls .game-live-controls :is(.gm-actions, .go-actions, .chess-actions) { flex-direction: column; }
 .is-game .chess-current h2 { font: 12px/1.4 var(--font-body); min-height: 0; margin: 0 0 8px; text-align: center; }
 .is-game .chess-current { display: flex; flex-direction: column; align-items: center; }
-.is-game .gm-settings select, .is-game .go-side select { width: 100%; }
-.is-game .game-instructions { display: block; font-size: 13px; line-height: 1.7; margin: 16px 0; }
-.game-settings { width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; overflow: hidden }
-.game-settings[open] { display: flex; flex-direction: column; }
-.game-settings::backdrop { background: var(--scrim); }
-.game-settings > header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--rule); flex-shrink: 0; }
+
+/* ============================================================
+   全站统一极简设置弹窗（沿用六子棋风格：无多余折叠、弹簧分段、平滑开关、零闪烁）
+   ============================================================ */
+.game-settings, .gm-settings-dialog, .go-settings-dialog {
+  width: min(440px, calc(100vw - 24px));
+  max-width: none;
+  max-height: min(680px, calc(100dvh - 28px));
+  padding: 0;
+  overflow: hidden;
+  border: var(--rule-w, 1px) solid var(--rule);
+  border-radius: 0;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: 0 28px 72px -12px var(--shadow);
+}
+.game-settings[open], .gm-settings-dialog[open], .go-settings-dialog[open] {
+  display: flex; flex-direction: column;
+  animation: ui-dialog-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.game-settings::backdrop, .gm-settings-dialog::backdrop, .go-settings-dialog::backdrop { background: var(--scrim); }
+
+.game-settings > header, .gm-panel-header, .go-panel-header {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 18px 22px 14px;
+  border-bottom: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  flex: 0 0 auto;
+}
+.game-settings h2, .gm-panel-header h2, .go-panel-header h2 {
+  margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 22px; color: var(--ink);
+}
+.ui-icon-close {
+  width: 36px; height: 36px; min-height: 36px; padding: 0; border: 0; background: transparent; color: var(--ink-soft);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background-color 180ms, color 180ms, transform 240ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.ui-icon-close:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+.ui-icon-close:active { transform: scale(.92); }
+.ui-icon-close .ti { width: 16px; height: 16px; }
+
+.game-settings-content, .gm-settings-scroll, .go-settings-scroll {
+  padding: 18px 22px 20px;
+  overflow-y: auto; min-height: 0; overscroll-behavior: contain;
+  display: flex; flex-direction: column; gap: 16px;
+}
+.gm-settings-scroll .gm-side, .go-settings-scroll .go-side { gap: 16px; }
+.gm-settings-scroll .gm-settings, .go-settings-scroll .go-new-settings { padding: 0; border: 0; }
+.gm-settings-scroll h3, .go-settings-scroll h3, .game-settings-content h3 { display: none; }
+.gm-settings-scroll .gm-small, .go-settings-scroll .go-small, .game-settings-content .chess-small { display: none; }
+.gm-settings-scroll .gm-new-fields, .go-settings-scroll .go-new-fields, .game-settings-content .chess-fields, .game-settings-content .sq-settings {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.gm-settings-scroll .gm-ai-settings, .go-settings-scroll .go-ai-settings { display: flex; flex-direction: column; gap: 14px; }
+.gm-settings-scroll .gm-new-fields label, .go-settings-scroll .go-new-fields label,
+.gm-settings-scroll section > label:not(.ui-switch-row), .go-settings-scroll section > label:not(.ui-switch-row),
+.game-settings-content .chess-fields label, .game-settings-content .sq-field > span {
+  display: block; margin: 0 0 -6px; font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.game-settings-content .sq-field { display: flex; flex-direction: column; gap: 8px; }
+.game-settings-content .sq-field > span { margin: 0; }
+.game-settings-content .chess-new-section { display: flex; flex-direction: column; gap: 14px; border: 0; padding: 0; margin: 0; }
+.game-settings-content .chess-new-section > .btn, .gm-settings-scroll .gm-new, .go-settings-scroll .go-new { width: 100%; margin-top: 6px; }
+
+/* 通用弹簧滑块分段控制器 */
+.ui-seg {
+  position: relative;
+  display: grid; grid-template-columns: repeat(var(--seg-count, 3), minmax(0, 1fr));
+  padding: 3px;
+  background: var(--surface-sunk);
+  border: 0;
+  isolation: isolate;
+}
+.ui-seg-thumb {
+  position: absolute; top: 3px; bottom: 3px; left: 3px; z-index: 0;
+  width: calc((100% - 6px) / var(--seg-count, 3));
+  background: var(--card);
+  box-shadow: 0 2px 8px -2px var(--shadow), inset 0 -2px 0 var(--pond);
+  transform: translateX(calc(var(--seg-idx, 0) * 100%));
+  transition: transform 400ms cubic-bezier(0.22, 1.28, 0.36, 1);
+  pointer-events: none;
+}
+.ui-seg-btn {
+  position: relative; z-index: 1;
+  appearance: none; border: 0; background: transparent; color: var(--ink-soft);
+  font: inherit; font-size: 13px; font-weight: 500;
+  min-height: 36px; padding: 6px 8px; cursor: pointer; white-space: nowrap;
+  transition: color 200ms, transform 200ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.ui-seg-btn:hover:not(.active) { color: var(--ink); }
+.ui-seg-btn:active { transform: scale(.95); }
+.ui-seg-btn.active { color: var(--ink); font-weight: 600; }
+
+/* 通用顺滑滑动 Switch 开关 */
+.ui-switch-row {
+  display: flex !important; flex-direction: row !important; align-items: center; justify-content: space-between;
+  gap: 16px; min-height: 38px; margin: 0 !important; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--ink);
+}
+.ui-switch-row input[type="checkbox"] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.ui-switch-track {
+  flex: 0 0 auto; width: 44px; height: 24px; border-radius: 999px;
+  background: var(--surface-sunk-deep); border: 1px solid var(--rule);
+  position: relative; transition: background-color 240ms, border-color 240ms;
+}
+.ui-switch-track::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%;
+  background: var(--card); border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: 0 1px 3px var(--shadow);
+  transition: transform 300ms cubic-bezier(0.22, 1.28, 0.36, 1);
+}
+.ui-switch-row input:checked + .ui-switch-track { background: var(--pond); border-color: var(--pond); }
+.ui-switch-row input:checked + .ui-switch-track::after { transform: translateX(20px); border-color: transparent; }
+.ui-switch-row input:focus-visible + .ui-switch-track { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.ui-modal-foot {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 12px 22px;
+  border-top: 1px solid color-mix(in srgb, var(--rule) 75%, transparent);
+  background: color-mix(in srgb, var(--hero-surface) 40%, var(--card));
+  flex: 0 0 auto;
+}
+.ui-modal-foot .btn { min-height: 38px; padding: 6px 16px; font-size: 13px; }
+
+@keyframes ui-dialog-in {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
 /* common.js 的 M.confirm：与各游戏确认弹窗同一套外观。 */
-.game-confirm { width: min(420px, calc(100vw - 32px)); max-height: 90dvh; overflow: auto; padding: 24px }
+.game-confirm { width: min(400px, calc(100vw - 32px)); max-height: 90dvh; overflow: auto; padding: 26px; }
 .game-confirm:not([open]) { display: none; }
 .game-confirm::backdrop { background: var(--scrim); }
 .game-confirm h2 { margin: 0 0 10px; font-family: var(--font-display); font-weight: 400; font-size: 22px; }
-.game-confirm p { margin: 0 0 18px; font-size: 14px; line-height: 1.8; color: var(--ink-soft); }
+.game-confirm p { margin: 0 0 20px; font-size: 14px; line-height: 1.75; color: var(--ink-soft); }
 .game-confirm .choices { display: flex; gap: 10px; justify-content: flex-end; }
-.game-settings h2 { margin: 0; font-size: 20px; }
-.game-settings-content { padding: 16px; overflow: auto; min-height: 0; overscroll-behavior: contain; }
-.game-settings-content > * + * { margin-top: 16px; }
-.game-settings-content h3 { font-size: 14px; }
-.is-game dialog .site-footer { display: block; padding: 12px 0 0; font-size: 11px; }
+
 .is-game .overlay { padding: 12px; }
 .is-game .overlay-card { padding: 16px; max-height: 100%; overflow: auto; }
 .is-game .canvas-frame canvas { max-width: 100%; }
@@ -85,16 +201,13 @@ body.is-game { height: 100dvh; min-height: 0; overflow: hidden; }
 html:has(body.is-game) { scrollbar-gutter: auto; }
 .is-game .site-header .header-actions { margin-left: auto; }
 .is-game .site-header .game-back { width: 44px; height: 44px; }
-.is-game .fps-help .site-footer { display: block; padding: 12px 0 0; color: inherit; }
 .is-game .fps-stage[data-state="menu"] .overlay-title,
 .is-game .fps-stage[data-state="menu"] .overlay-lines { display: none; }
 .is-game .canvas-frame > canvas { margin-inline: auto; }
-/* WebGL 画布不参与父容器固有尺寸计算，避免 resize 时反复撑大舞台。 */
 .is-game .unified-stage.fps-stage { flex-basis: 0; }
 .is-game .tetris-side { flex-direction: row; align-items: center; width: 100%; height: 72px; min-width: 0; }
 .is-game .tetris-side .panel { flex: 1; min-width: 0; margin: 0; }
 .is-game .tetris-side .panel.next { padding: 4px; }
 .is-game .tetris-side canvas { max-width: 64px; max-height: 64px; margin: auto; }
 .is-game .game-tetris-wide .tetris-side { position: absolute; left: calc(100% + 8px); top: 0; width: 108px; height: auto; flex-direction: column; align-items: stretch; }
-
 .is-game .unified-stage.chess-stage { display: flex; flex-direction: column; }

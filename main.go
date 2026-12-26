@@ -55,7 +55,6 @@ func main() {
 	mux.Handle("/static/", cacheStatic(http.StripPrefix("/static/", http.FileServer(http.FS(mustSub(webFS, "web/static"))))))
 	mux.HandleFunc("/game/", gameHandler)
 	mux.HandleFunc("/about", aboutHandler)
-	mux.HandleFunc("/home", chatHandler)
 	mux.HandleFunc("/games/", gamesHandler)
 	mux.HandleFunc("/games", gamesHandler)
 	mux.HandleFunc("/", navHandler)

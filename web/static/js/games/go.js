@@ -44,12 +44,8 @@
     </div>
     <dialog class="go-settings-dialog" id="go-settings-dialog" aria-labelledby="go-settings-title">
       <header class="go-panel-header"><h2 id="go-settings-title">设置</h2><button class="btn" id="go-close-settings" type="button" autofocus>完成</button></header>
-      <div class="go-settings-scroll"><p class="go-settings-notice" id="go-settings-notice" role="status" hidden></p><aside class="go-side" aria-label="显示设置、棋谱与战绩">
-        <section><h3>显示与落子</h3><label for="go-confirm-setting">落子确认</label><select id="go-confirm-setting"><option value="auto">按棋盘自动</option><option value="always">始终确认</option><option value="never">直接落子</option></select><label class="go-check"><input type="checkbox" id="go-numbers">显示手数</label><p class="go-small">自动模式下，触屏设备的 13 路和 19 路需要确认落子。</p></section>
-        <details class="go-history-section"><summary>本局棋谱 <span id="go-game-kind"></span></summary><p class="go-small" id="go-history-empty">尚未落子</p><ol class="go-history" id="go-history" aria-label="落子记录"></ol></details>
-        <details><summary>规则与操作</summary><p>低难度适合入门，战术计算较浅，较常选择次优落点；中难度加强攻防计算，适合练习；高难度使用完整搜索深度和首选落点。三档均在你的设备上计算，复杂局面可能需要更久。难度不对应固定段位。</p><p>围棋引擎：GNU Go 3.8（GPLv3）。<a href="/static/vendor/gnugo/SOURCES.md" target="_blank" rel="noopener">来源与构建说明</a> · <a href="/static/vendor/gnugo/COPYING" target="_blank" rel="noopener">许可证</a></p><p>采用中国规则。黑棋先行，白棋贴 7.5 目；禁止自杀和重复此前出现过的全盘局面。提掉的棋子只用于对局提示，数子时不重复加分。</p><p>双方连续停一手后核对死子。点击棋子可标记或恢复整组死子，确认后按盘上棋子与围住的空点计分。对死子有异议时选择「继续对局」。</p><p>棋盘获得键盘焦点后，用方向键选择交叉点，Enter 或空格落子。需要确认时，再按一次 Enter 或空格即可确认，Escape 取消选择。</p><p>人机悔棋会撤回你最近一手及电脑此后的回应；同屏双人每次撤回一手。终局后不能悔棋。未完成的对局不计战绩。</p></details>
-        <details><summary>本地战绩</summary><div id="go-stats"></div><p class="go-small">只保存在当前浏览器</p></details>
-        <div id="go-credits"></div>
+      <div class="go-settings-scroll"><p class="go-settings-notice" id="go-settings-notice" role="status" hidden></p><aside class="go-side" aria-label="显示设置">
+        <section><h3>显示与落子</h3><label for="go-confirm-setting">落子确认</label><select id="go-confirm-setting"><option value="auto">自动</option><option value="always">始终确认</option><option value="never">直接落子</option></select><label class="go-check"><input type="checkbox" id="go-numbers">显示手数</label></section>
       </aside></div>
     </dialog>
     <dialog class="go-dialog" id="go-new-dialog" aria-labelledby="go-new-dialog-title"><h2 id="go-new-dialog-title">开始新局？</h2><p>当前对局将被替换，未完成的对局不计战绩。</p><div class="go-actions"><button class="btn" id="go-cancel-new" type="button" autofocus>继续本局</button><button class="btn primary" id="go-accept-new" type="button">开始新局</button></div></dialog>
@@ -57,8 +53,6 @@
 
   function el(id) { return document.getElementById('go-' + id); }
   var boardEl = el('board'), settingsDialog = el('settings-dialog'), newDialog = el('new-dialog'), resignDialog = el('resign-dialog');
-  var footer = document.querySelector('.site-footer');
-  if (footer) el('credits').appendChild(footer);
 
   function defaults() {
     return { best: { streak: 0 }, stats: { buckets: {} }, settings: { mode: 'ai', size: 9, level: 'normal', color: 'black', confirm: 'auto', numbers: false }, session: null };
@@ -408,24 +402,26 @@
         el('scoring-help').textContent = session.confirmations.black ? '黑方已确认。白方确认前仍可修改死子，修改后双方需重新确认。' : '点击棋盘上的死子，可按整组标记或恢复。';
       } else { el('accept-score').textContent = '确认计分'; el('scoring-help').textContent = '点击棋盘上的死子，可按整组标记或恢复。'; }
     }
-    el('game-kind').textContent = session.settings.size + ' 路 · ' + (session.settings.mode === 'local' ? '双人' : levels[session.settings.level]);
+    if (el('game-kind')) el('game-kind').textContent = session.settings.size + ' 路 · ' + (session.settings.mode === 'local' ? '双人' : levels[session.settings.level]);
     renderLoupe(view); renderHistory(); renderStats(); fitBoard();
   }
   function renderHistory() {
+    var history = el('history'); if (!history) return;
     var nextKey = session.id + ':' + session.moves.join(',') + ':' + review;
     if (nextKey === historyKey) return;
-    var history = el('history'), nearBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 35; history.replaceChildren();
+    var nearBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 35; history.replaceChildren();
     session.moves.forEach(function (point, index) {
       var item = document.createElement('li'); item.textContent = (index + 1) + '. ' + (index % 2 ? '白' : '黑') + ' ' + (point < 0 ? '停一手' : E.coord(session.settings.size, point));
       if (review !== null && index >= review) item.className = 'go-future'; else if (review === index + 1) item.className = 'go-current'; history.appendChild(item);
     });
-    el('history-empty').hidden = session.moves.length > 0;
+    if (el('history-empty')) el('history-empty').hidden = session.moves.length > 0;
     if (nearBottom && review === null) history.scrollTop = history.scrollHeight;
     if (review !== null) { var current = history.querySelector('.go-current'); if (current) history.scrollTop = Math.max(0, current.offsetTop - history.offsetTop - history.clientHeight / 2); }
     historyKey = nextKey;
   }
   function renderStats() {
-    var stats = el('stats'); stats.replaceChildren();
+    var stats = el('stats'); if (!stats) return;
+    stats.replaceChildren();
     var best = document.createElement('p'); best.textContent = '人机最佳连胜：' + data.best.streak; stats.appendChild(best);
     Object.keys(data.stats.buckets).sort().forEach(function (bucketKey) {
       var bucket = data.stats.buckets[bucketKey], parts = bucketKey.split(':'), item = document.createElement('p');

@@ -26,7 +26,8 @@
 .go-disc { display: inline-block; width: 27px; height: 27px; border-radius: 50%; flex: 0 0 auto; }
 .go-disc.black, .go-cell.black .go-stone, .go-loupe-point.black::after { background: radial-gradient(circle at 32% 25%, var(--go-black-light), var(--go-black) 70%); border: 1px solid var(--go-black-light); color: var(--go-on-black); }
 .go-disc.white, .go-cell.white .go-stone, .go-loupe-point.white::after { background: var(--go-white); border: 1px solid var(--go-white-edge); color: var(--go-on-white); }
-.go-settings-trigger {  width: 44px; height: 44px; display: grid; place-items: center; padding: 0;  }
+.go-settings-trigger { width: 44px; height: 44px; border: 0; background: transparent; display: grid; place-items: center; padding: 0; transition: transform 280ms cubic-bezier(0.22, 1.28, 0.36, 1), background-color 180ms; }
+.go-settings-trigger:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); transform: rotate(24deg); }
 .go-settings-trigger .ti { width: 20px; height: 20px; }
 
 .go-board-frame { position: relative; width: 100%; padding: 28px 14px 14px 28px; background: var(--go-board); border: 1px solid var(--go-board-edge); border-radius:0; box-shadow: none; }
@@ -83,7 +84,8 @@
 .go-session-actions #go-resign, .go-session-actions #go-review { grid-column: 1 / -1; }
 .go-new { width: 100%; }
 .go-small { margin: 8px 0 12px; color: var(--ink-soft); font-size: 12px; line-height: 1.6; }
-.go-danger { border-color: var(--go-dead); color: var(--go-dead); }
+.go-danger { border: 0; background: color-mix(in srgb, var(--go-dead) 12%, transparent); color: var(--go-dead); }
+.go-danger:hover { background: color-mix(in srgb, var(--go-dead) 20%, transparent); }
 .go-stage .btn:disabled { opacity: .45; cursor: not-allowed; }
 
 .go-board-controls { min-height: 44px; display: flex; justify-content: center; gap: 10px; }

@@ -2,16 +2,40 @@
 
 {{define "content"}}
 <div class="game-shell">
-  <a class="back-link" href="/">← 返回导航</a>
+  <a class="back-link" href="/">← 返回主页</a>
   <div class="game-title-row">
     <span class="icon-chip icon-chip-sm" style="--accent:#7fa3b8;--icon:url(/static/img/info.svg?v={{.Ver}})" aria-hidden="true"></span>
     <h1 class="game-heading">关于</h1>
   </div>
   <div class="about-body">
-    <p>这是一个个人小站。目前有「小游戏」板块，收录多款自制小游戏；之后会陆续加入其他小应用和工具。</p>
-    <p>站点用 Go 标准库手写，无第三方依赖。所有游戏进度只保存在你自己的浏览器（localStorage）里，服务端不存储任何数据——清理浏览器数据会丢档。</p>
-    <p>游戏图标来自 <a href="https://game-icons.net/" rel="noopener">game-icons.net</a>（Lorc、Delapouite、Faithtoken，CC BY 3.0）。</p>
+    <section class="about-section">
+      <h2>站点与数据声明</h2>
+      <p>这是一个个人小游戏站，收录多款浏览器端自制小游戏。全部游戏逻辑、AI 计算（含 Web Worker 与 WebAssembly）及图像处理均在你的设备本地运行，不依赖服务端计算。</p>
+      <p>所有游戏进度、战绩、界面偏好与自定义壁纸仅保存在当前浏览器的 <code>localStorage</code> 中，服务端不存储、不追踪任何用户数据；清理浏览器数据会丢失存档。</p>
+    </section>
+
+    <section class="about-section">
+      <h2>开源引擎与第三方库</h2>
+      <ul>
+        <li>围棋引擎：GNU Go 3.8（GPLv3），<a href="/static/vendor/gnugo/SOURCES.md" target="_blank" rel="noopener">来源与构建说明</a> · <a href="/static/vendor/gnugo/COPYING" target="_blank" rel="noopener">许可证</a>。</li>
+        <li>国际象棋规则：<a href="/static/vendor/chess/LICENSE" target="_blank" rel="noopener">chess.js（BSD-2-Clause）</a>。</li>
+        <li>3D 渲染与模型加载：<a href="/static/vendor/three/LICENSE" target="_blank" rel="noopener">Three.js（MIT）</a>。</li>
+        <li>主页壁纸裁剪：Cropper.js（MIT）。</li>
+        <li>四川麻将规则参考 <a href="https://www.gametea.com/games/sichuangmajiang.html" target="_blank" rel="noopener noreferrer">游戏茶苑血战到底</a>，具体场规以站内实现为准；各棋牌 AI 难度仅代表搜索或模型强度，不对应正式段位或等级分。</li>
+      </ul>
+    </section>
+
+    <section class="about-section">
+      <h2>图标、字体与美术素材署名</h2>
+      <ul>
+        <li>游戏图标：<a href="https://game-icons.net/" target="_blank" rel="noopener">game-icons.net</a>（Lorc、Delapouite、Faithtoken、Skoll，CC BY 3.0）。</li>
+        <li>界面图标：Bootstrap Icons（MIT）。</li>
+        <li>国际象棋棋子：<a href="https://commons.wikimedia.org/wiki/User:Cburnett/GFDL_images/Chess" target="_blank" rel="noopener">Colin M. L. Burnett</a>（<a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>）。</li>
+        <li>麻将与雀蛇牌面：FluffyStuff riichi-mahjong-tiles（CC0 1.0）。</li>
+        <li>主页背景油画：克劳德·莫奈《撑伞的女人》（美国国家美术馆公有领域藏品）与《睡莲》（1907，公有领域）。</li>
+        <li>字体：EB Garamond（SIL Open Font License 1.1），<a href="/static/vendor/fonts/SOURCES.md" target="_blank" rel="noopener">来源说明</a>。</li>
+      </ul>
+    </section>
   </div>
 </div>
 {{end}}
-
