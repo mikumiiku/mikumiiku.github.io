@@ -192,6 +192,22 @@
     bestText: function (b) { return b && b.score > 0 ? b.score + ' 分' : null; },
   });
 
+  D('mario', 'main', {
+    version: 1,
+    defaults: function () {
+      return {
+        best: { coins: 0, time: 0 },
+        stats: { plays: 0, wins: 0, deaths: 0, stomps: 0 },
+        settings: {},
+      };
+    },
+    bestText: function (b) {
+      if (!b) return null;
+      if (b.coins > 0) return '单局最高 ' + b.coins + ' 枚金币';
+      return null;
+    },
+  });
+
   /* —— App 级槽位（跨游戏） —— */
 
   // 游玩足迹：首页「最近在玩」条

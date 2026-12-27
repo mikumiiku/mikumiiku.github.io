@@ -1,0 +1,59 @@
+name: Build Godot Web (Level 1)
+
+on:
+  push:
+    branches:
+      - "main"
+      - "feat/godot-ci-export"
+    paths:
+      - "godot/**"
+      - "tools/build_godot_web.sh"
+      - ".github/workflows/godot-web.yml"
+  pull_request:
+    paths:
+      - "godot/**"
+      - "tools/build_godot_web.sh"
+      - ".github/workflows/godot-web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "godot-web-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot downloads and templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/homepage-godot
+            ~/.local/share/godot/export_templates
+          key: godot-4.4.1-web-templates-v1
+
+      - name: Export Godot Web build
+        run: bash tools/build_godot_web.sh
+
+      - name: Verify exported Web bundle
+        run: |
+          test -s web/games/mario-level1/index.html
+          test -s web/games/mario-level1/index.wasm
+          ls -lh web/games/mario-level1/
+
+      - name: Smoke test via local HTTP server
+        run: |
+          python3 -m http.server 18080 --bind 127.0.0.1 --directory web/games/mario-level1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID" EXIT
+          sleep 1
+          curl -fsS -o /dev/null http://127.0.0.1:18080/
+          MIME=$(curl -fsSI http://127.0.0.1:18080/index.wasm | tr -d '\r' | awk -F': ' 'tolower($1)=="content-type" {print $2}')
+          echo "index.wasm Content-Type: $MIME"
+          [[ "$MIME" == application/wasm* ]]

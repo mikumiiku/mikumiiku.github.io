@@ -76,7 +76,12 @@ func navHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 // gamesHandler 是「小游戏」板块的列表页：/games 与 /games/。
+// 子路径 /games/mario-level1/ 指向 Godot Web 独立导出目录，直接提供静态文件。
 func gamesHandler(w http.ResponseWriter, r *http.Request) {
+	if r.URL.Path == "/games/mario-level1" || strings.HasPrefix(r.URL.Path, "/games/mario-level1/") {
+		godotWebHandler(w, r)
+		return
+	}
 	if r.URL.Path != "/games" && r.URL.Path != "/games/" {
 		renderNotFound(w)
 		return
@@ -133,6 +138,17 @@ func gameHandler(w http.ResponseWriter, r *http.Request) {
 		Mismatch: mismatch,
 		Scripts:  gameScripts(g.ID),
 	})
+}
+
+// godotWebHandler 提供 web/games/ 下的 Godot Web 导出产物（如 /games/mario-level1/）。
+// 页面不缓存以便重新导出后立即生效；wasm/pck 设置短期缓存并由 ETag/修改时间协商校验。
+func godotWebHandler(w http.ResponseWriter, r *http.Request) {
+	if strings.HasSuffix(r.URL.Path, ".html") || strings.HasSuffix(r.URL.Path, "/mario-level1/") || r.URL.Path == "/games/mario-level1" {
+		w.Header().Set("Cache-Control", "no-cache")
+	} else {
+		w.Header().Set("Cache-Control", "public, max-age=3600")
+	}
+	http.StripPrefix("/games/", http.FileServer(http.FS(mustSub(webFS, "web/games")))).ServeHTTP(w, r)
 }
 
 func aboutHandler(w http.ResponseWriter, r *http.Request) {

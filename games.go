@@ -189,6 +189,13 @@ var gamesOrder = []Game{
 		HintDesktop: "触屏游戏：请用手机或平板游玩。",
 		HintMobile:  "看清箭头方向后立刻朝该方向滑动，连击越长分越多。",
 	},
+	{
+		ID: "mario", Title: "蘑菇大陆", Category: "arcade", Icon: "mushroom-jump", Accent: "#b8763f",
+		Tagline:     "横版平台跳跃第一关：顶问号块、踩敌人、收集金币，抵达终点旗杆。",
+		Platforms:   []string{PlatformDesktop, PlatformMobile},
+		HintDesktop: "方向键或 A/D 移动，空格 / W / 上方向键跳跃，R 键重新开始。点击舞台或进入独立页面游玩。",
+		HintMobile:  "点击舞台进入游戏，使用屏幕左下方向键与右下跳跃键操作；也可点击「独立页面」全屏游玩。",
+	},
 }
 
 func gameByID(id string) (Game, bool) {
