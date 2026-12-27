@@ -16,8 +16,8 @@ const JUMP_BUFFER := 0.12
 
 var state := "normal"  # normal / dead / won
 var control_enabled := true
-var touch_dir := 0      # 触屏方向（-1 / 0 / 1）
-var touch_jump := false # 触屏跳跃按住状态
+var touch_dir := 0           # 触屏方向（-1 / 0 / 1）
+var touch_jump_held := false # 触屏跳跃键按住状态
 
 var _coyote := 0.0
 var _jump_buf := 0.0
@@ -59,6 +59,20 @@ func _ready() -> void:
 	_sprite.position.y = -2.0
 	add_child(_sprite)
 
+func _input(event: InputEvent) -> void:
+	# 事件驱动跳跃触发：避免在 _physics_process 中轮询 is_action_just_pressed
+	# 因网页端渲染帧率与物理帧（60Hz）不同步导致漏跳、晚跳。
+	if state != "normal" or not control_enabled:
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		var codes := [KEY_SPACE, KEY_W, KEY_UP, KEY_Z, KEY_J]
+		if event.physical_keycode in codes or event.keycode in codes:
+			request_jump()
+
+func request_jump() -> void:
+	if state == "normal" and control_enabled:
+		_jump_buf = JUMP_BUFFER
+
 func _physics_process(delta: float) -> void:
 	if state == "dead":
 		_dead_timer += delta
@@ -97,16 +111,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		_coyote = maxf(0.0, _coyote - delta)
 
-	var jump_pressed := false
-	if control_enabled:
-		jump_pressed = Input.is_action_just_pressed("jump")
-		if touch_jump:
-			jump_pressed = true
-			touch_jump = false  # 触屏单次触发，长按由 jump_down 持续判断
-	if jump_pressed:
-		_jump_buf = JUMP_BUFFER
-	else:
-		_jump_buf = maxf(0.0, _jump_buf - delta)
+	# 跳跃缓冲由 request_jump()（键盘 _input / 触屏按钮）写入，这里只做倒计时衰减
+	_jump_buf = maxf(0.0, _jump_buf - delta)
 
 	if _jump_buf > 0.0 and _coyote > 0.0:
 		velocity.y = JUMP_VELOCITY
@@ -117,7 +123,7 @@ func _physics_process(delta: float) -> void:
 
 	var holding := false
 	if control_enabled:
-		holding = Input.is_action_pressed("jump") or touch_jump_held()
+		holding = Input.is_action_pressed("jump") or _any_jump_key_held() or touch_jump_held
 	if not holding and velocity.y < JUMP_CUT:
 		velocity.y = move_toward(velocity.y, JUMP_CUT, 2400.0 * delta)
 
@@ -143,7 +149,10 @@ func _physics_process(delta: float) -> void:
 	if position.y > 720.0:
 		die("fall")
 
-func touch_jump_held() -> bool:
+func _any_jump_key_held() -> bool:
+	for k in [KEY_SPACE, KEY_W, KEY_UP, KEY_Z, KEY_J]:
+		if Input.is_physical_key_pressed(k):
+			return true
 	return false
 
 func die(reason: String = "enemy") -> void:

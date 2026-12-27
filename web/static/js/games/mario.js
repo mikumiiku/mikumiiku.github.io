@@ -27,7 +27,7 @@
   var bar = document.createElement('div');
   bar.className = 'mario-toolbar';
   var hintSpan = document.createElement('span');
-  hintSpan.textContent = 'Godot 4.4 制作 · 全本地运行 · 存档仅保存在当前浏览器';
+  hintSpan.textContent = '方向键 / A·D 移动，空格 / W / ↑ / Z 跳跃 · 中文输入法请按 Shift 切英文后再玩';
   var actions = document.createElement('div');
   actions.className = 'mario-toolbar-actions';
 
@@ -92,12 +92,76 @@
     }
   });
 
-  // 点击外层舞台帮助 iframe 获取键盘焦点
-  stage.addEventListener('click', function () {
-    if (frame.contentWindow) frame.contentWindow.focus();
+  // 键盘焦点与首次按键接管：确保未点中画布或刚点过工具栏按钮时，方向+跳跃能同时生效
+  function focusGame() {
+    try {
+      if (!frame.contentWindow) return;
+      frame.contentWindow.focus();
+      var doc = frame.contentWindow.document;
+      var canvas = doc && (doc.getElementById('canvas') || doc.querySelector('canvas'));
+      if (canvas && canvas.focus) canvas.focus({ preventScroll: true });
+    } catch (e) { /* 跨源或未加载完成时忽略 */ }
+  }
+
+  function stageInView() {
+    var r = wrap.getBoundingClientRect();
+    return r.bottom > 140 && r.top < (window.innerHeight || 800) - 60;
+  }
+
+  var forwardedKeys = {};
+  var GAME_KEY_CODES = {
+    ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1,
+    Space: 1, KeyA: 1, KeyD: 1, KeyW: 1, KeyZ: 1, KeyJ: 1, KeyR: 1
+  };
+
+  function forwardKeyToFrame(type, ev) {
+    try {
+      if (!frame.contentWindow || !frame.contentWindow.document) return;
+      var canvas = frame.contentWindow.document.getElementById('canvas');
+      if (!canvas) return;
+      var evt = new KeyboardEvent(type, {
+        key: ev.key, code: ev.code, keyCode: ev.keyCode, which: ev.which,
+        bubbles: true, cancelable: true
+      });
+      // Godot Web 的键盘监听器只绑定在 canvas 元素上，必须派发到 canvas
+      canvas.dispatchEvent(evt);
+    } catch (e) { /* 忽略 */ }
+  }
+
+  window.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.defaultPrevented) return;
+    if (document.activeElement === frame || !GAME_KEY_CODES[ev.code]) return;
+    if (!stageInView()) return;
+    // 游戏区域在视野内而焦点不在 iframe（例如刚点了按钮或还没点过游戏）：
+    // 阻止空格滚动页面/误触按钮，把焦点交给游戏，并把这一次按键同步转发进去。
+    ev.preventDefault();
+    forwardedKeys[ev.code] = true;
+    focusGame();
+    forwardKeyToFrame('keydown', ev);
+  }, true);
+
+  window.addEventListener('keyup', function (ev) {
+    if (!forwardedKeys[ev.code]) return;
+    delete forwardedKeys[ev.code];
+    if (document.activeElement !== frame) {
+      forwardKeyToFrame('keyup', ev);
+    } else {
+      // 焦点在按下后已进入 iframe，松开事件大概率直接到达 iframe；兜底再补一次 keyup 防卡键
+      forwardKeyToFrame('keyup', ev);
+    }
+  }, true);
+
+  window.addEventListener('blur', function () {
+    Object.keys(forwardedKeys).forEach(function (code) {
+      forwardKeyToFrame('keyup', { key: '', code: code, keyCode: 0, which: 0 });
+      delete forwardedKeys[code];
+    });
   });
+
+  wrap.addEventListener('pointerdown', function () { focusGame(); });
+  stage.addEventListener('click', function () { focusGame(); });
   frame.addEventListener('load', function () {
-    try { frame.contentWindow.focus(); } catch (e) { /* 忽略 */ }
+    setTimeout(focusGame, 300);
   });
 
   window.addEventListener('message', function (ev) {
