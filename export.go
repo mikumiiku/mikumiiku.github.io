@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -104,9 +105,15 @@ func exportSite(outDir, ver string) error {
 	return nil
 }
 
-// copyWebDir 将嵌入文件系统中的 srcDir 递归复制到磁盘 dstDir。
+// copyWebDir 将嵌入文件系统中的 srcDir 递归复制到磁盘 dstDir；源目录不存在时安全跳过。
 func copyWebDir(srcDir, dstDir string) error {
 	srcFS := mustSub(webFS, srcDir)
+	if _, err := fs.Stat(srcFS, "."); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
 	return fs.WalkDir(srcFS, ".", func(path string, d fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
