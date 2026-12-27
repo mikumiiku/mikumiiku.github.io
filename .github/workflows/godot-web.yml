@@ -4,7 +4,7 @@ on:
   push:
     branches:
       - "main"
-      - "feat/godot-ci-export"
+      - "ci/godot-auto-export"
     paths:
       - "godot/**"
       - "tools/build_godot_web.sh"
