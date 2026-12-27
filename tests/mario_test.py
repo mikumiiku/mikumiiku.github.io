@@ -149,6 +149,39 @@ def main():
         while time.time() < t_end and abs(get_st(f)["y"] - 396) > 4:
             time.sleep(0.08)
 
+        # 方向与跳跃同时按住（选头顶无砖块的开阔平地，排除撞天花板干扰）
+        for dk, jk, sx in [("ArrowLeft", "Space", 500), ("KeyD", "Space", 120), ("ArrowLeft", "KeyZ", 500)]:
+            f.evaluate("window.marioBridge('restart')")
+            time.sleep(0.25)
+            f.evaluate(f"window.marioBridge('teleport:{sx},396')")
+            time.sleep(0.2)
+            f.evaluate("""() => {
+                window.__simMinY = 9999;
+                const tick = () => {
+                    const s = window.marioState;
+                    if (s) window.__simMinY = Math.min(window.__simMinY, s.y);
+                    if (window.__simOn !== false) requestAnimationFrame(tick);
+                };
+                window.__simOn = true; window.__simMinY = 396;
+                requestAnimationFrame(tick);
+            }""")
+            page.keyboard.down(dk)
+            page.keyboard.down(jk)
+            time.sleep(0.28)
+            page.keyboard.up(jk)
+            page.keyboard.up(dk)
+            t_end = time.time() + 2.5
+            while time.time() < t_end:
+                st = get_st(f)
+                if st["playerState"] == "normal" and abs(st["y"] - 396) < 4:
+                    break
+                time.sleep(0.06)
+            time.sleep(0.1)
+            s_sim = get_st(f)
+            min_y_sim = f.evaluate("window.__simMinY")
+            f.evaluate("window.__simOn = false")
+            check(f"方向与跳跃同时按 {dk}+{jk}", (396 - min_y_sim) > 75 and abs(s_sim["x"] - sx) > 40 and s_sim["playerState"] == "normal", f"跳高={396 - min_y_sim:.1f}px, 位移={abs(s_sim['x'] - sx):.1f}px")
+
         # 收集场景金币（直接移到金币所在位置，验证 Area2D 收集与计数）
         tp(f, 1136, 385)
         c_after = get_st(f)["coins"]

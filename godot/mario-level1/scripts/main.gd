@@ -85,7 +85,11 @@ func _ready() -> void:
 	add_child(_hud)
 	_hud.restart_requested.connect(restart_game)
 	_hud.touch_dir_changed.connect(func(d): _player.touch_dir = d)
-	_hud.touch_jump_pressed.connect(func(): _player.touch_jump = true)
+	_hud.touch_jump_pressed.connect(func():
+		_player.touch_jump_held = true
+		_player.request_jump()
+	)
+	_hud.touch_jump_released.connect(func(): _player.touch_jump_held = false)
 
 	_build_audio_pool()
 	bg.queue_redraw()
@@ -155,15 +159,21 @@ func _cam_target_pos() -> Vector2:
 func _setup_inputs() -> void:
 	_bind_action("move_left", [KEY_LEFT, KEY_A])
 	_bind_action("move_right", [KEY_RIGHT, KEY_D])
-	_bind_action("jump", [KEY_SPACE, KEY_W, KEY_UP])
+	# 除空格/W/上外，额外提供 Z（左手）与 J（右手）备选跳跃键，规避部分键盘矩阵冲突
+	_bind_action("jump", [KEY_SPACE, KEY_W, KEY_UP, KEY_Z, KEY_J])
 
 func _bind_action(action_name: String, keys: Array) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
+	InputMap.action_erase_events(action_name)
 	for k in keys:
-		var ev := InputEventKey.new()
-		ev.physical_keycode = k
-		InputMap.action_add_event(action_name, ev)
+		# 同时注册物理键码与逻辑键码，兼容不同键盘布局及浏览器按键上报差异
+		var phys := InputEventKey.new()
+		phys.physical_keycode = k
+		InputMap.action_add_event(action_name, phys)
+		var logical := InputEventKey.new()
+		logical.keycode = k
+		InputMap.action_add_event(action_name, logical)
 
 func _build_terrain(terrain: Node2D) -> void:
 	for seg in _level["ground"]:
@@ -467,6 +477,9 @@ func _on_js_command(args: Array) -> void:
 	var cmd := str(args[0])
 	if cmd == "restart":
 		restart_game()
+	elif cmd == "jump":
+		if _player != null:
+			_player.request_jump()
 	elif cmd.begins_with("teleport:"):
 		var parts := cmd.substr(9).split(",")
 		if parts.size() == 2 and _player != null:

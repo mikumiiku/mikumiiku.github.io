@@ -6,6 +6,7 @@ extends CanvasLayer
 signal restart_requested
 signal touch_dir_changed(dir: int)
 signal touch_jump_pressed
+signal touch_jump_released
 
 var _coins_label: Label
 var _lives_label: Label
@@ -112,6 +113,7 @@ func _build_touch_buttons(root: Control) -> void:
 
 	var jump_btn := _make_touch_btn("JUMP", Vector2(836, 428))
 	jump_btn.button_down.connect(func(): touch_jump_pressed.emit())
+	jump_btn.button_up.connect(func(): touch_jump_released.emit())
 	_touch_root.add_child(jump_btn)
 
 func _make_touch_btn(text: String, pos: Vector2) -> Button:
