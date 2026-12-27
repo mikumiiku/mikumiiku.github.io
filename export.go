@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"html/template"
 	"io/fs"
@@ -87,23 +88,13 @@ func exportSite(outDir, ver string) error {
 	}
 
 	// 拷贝静态资源到 outDir/static/
-	staticFS := mustSub(webFS, "web/static")
-	err := fs.WalkDir(staticFS, ".", func(path string, d fs.DirEntry, walkErr error) error {
-		if walkErr != nil {
-			return walkErr
-		}
-		dst := filepath.Join(outDir, "static", filepath.FromSlash(path))
-		if d.IsDir() {
-			return os.MkdirAll(dst, 0o755)
-		}
-		data, err := fs.ReadFile(staticFS, path)
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(dst, data, 0o644)
-	})
-	if err != nil {
+	if err := copyWebDir("web/static", filepath.Join(outDir, "static")); err != nil {
 		return fmt.Errorf("拷贝静态资源失败: %w", err)
+	}
+
+	// 拷贝 Godot Web 独立导出目录到 outDir/games/（与 games/index.html 共存）
+	if err := copyWebDir("web/games", filepath.Join(outDir, "games")); err != nil {
+		return fmt.Errorf("拷贝独立游戏导出目录失败: %w", err)
 	}
 
 	// 禁用 GitHub Pages 默认的 Jekyll 处理
@@ -112,4 +103,29 @@ func exportSite(outDir, ver string) error {
 	}
 
 	return nil
+}
+
+// copyWebDir 将嵌入文件系统中的 srcDir 递归复制到磁盘 dstDir；源目录不存在时安全跳过。
+func copyWebDir(srcDir, dstDir string) error {
+	srcFS := mustSub(webFS, srcDir)
+	if _, err := fs.Stat(srcFS, "."); err != nil {
+		if errors.Is(err, fs.ErrNotExist) {
+			return nil
+		}
+		return err
+	}
+	return fs.WalkDir(srcFS, ".", func(path string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		dst := filepath.Join(dstDir, filepath.FromSlash(path))
+		if d.IsDir() {
+			return os.MkdirAll(dst, 0o755)
+		}
+		data, err := fs.ReadFile(srcFS, path)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(dst, data, 0o644)
+	})
 }

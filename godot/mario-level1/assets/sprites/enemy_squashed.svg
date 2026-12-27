@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <g transform="translate(0.5 0.5)" fill="none" stroke-width="1">
+    <path stroke="#a8542c" d="M8 16h16M8 17h16M4 18h24M4 19h24M2 20h2M8 20h22M2 21h2M8 21h22M2 22h28M2 23h28"/>
+    <path stroke="#d9824e" d="M4 20h4M4 21h4"/>
+    <path stroke="#f4dcb0" d="M4 24h4M26 24h2M4 25h4M26 25h2M4 26h4M24 26h4M4 27h4M24 27h4M6 28h20M6 29h20"/>
+    <path stroke="#191919" d="M8 24h2M14 24h2M20 24h2M8 25h2M14 25h2M20 25h2M8 26h16M8 27h16M4 30h8M20 30h8M4 31h8M20 31h8"/>
+    <path stroke="#ffffff" d="M10 24h4M16 24h4M22 24h4M10 25h4M16 25h4M22 25h4"/>
+  </g>
+</svg>

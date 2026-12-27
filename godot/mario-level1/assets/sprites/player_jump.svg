@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <g transform="translate(0.5 0.5)" fill="none" stroke-width="1">
+    <path stroke="#d8382c" d="M10 0h12M10 1h12M6 2h20M6 3h20M4 14h8M14 14h6M4 15h8M14 15h6M2 16h8M18 16h4M2 17h8M18 17h4M2 18h6M2 19h6"/>
+    <path stroke="#5c341b" d="M6 4h6M16 4h2M6 5h6M16 5h2M4 6h2M8 6h4M4 7h2M8 7h4M4 8h2M8 8h4M4 9h2M8 9h4M4 10h4M20 10h2M4 11h4M20 11h2M6 24h18M6 25h18M4 26h16M4 27h16M4 28h8M4 29h8"/>
+    <path stroke="#f5c798" d="M12 4h4M20 4h4M12 5h4M20 5h4M6 6h2M12 6h2M16 6h10M6 7h2M12 7h2M16 7h10M6 8h2M12 8h4M18 8h6M6 9h2M12 9h4M18 9h6M8 10h12M8 11h12M6 12h12M22 12h4M6 13h12M22 13h4M22 14h4M22 15h4M22 16h4M22 17h4M2 20h4M2 21h4"/>
+    <path stroke="#1d1d1d" d="M18 4h2M18 5h2M14 6h2M14 7h2M16 8h2M16 9h2"/>
+    <path stroke="#2b59b5" d="M12 14h2M12 15h2M10 16h8M10 17h8M8 18h14M8 19h14M6 20h16M6 21h16M4 22h20M4 23h20"/>
+  </g>
+</svg>

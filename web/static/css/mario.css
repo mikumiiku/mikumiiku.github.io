@@ -1,0 +1,72 @@
+/* 蘑菇大陆（Godot Web）内嵌舞台样式：直角、引用公共 Design Tokens、不干扰站内其他页面。 */
+body .game-shell:has(#stage[data-game="mario"]) {
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+}
+
+#stage[data-game="mario"] {
+  width: 100%;
+  max-width: 100%;
+  margin: var(--space-5) auto var(--space-2);
+}
+
+.mario-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 76vh;
+  margin: 0 auto;
+  background: #142a3a;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.mario-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #3c84c8;
+}
+
+.mario-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.mario-toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.mario-toolbar a,
+.mario-toolbar button {
+  color: var(--ink);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 4px 10px;
+  cursor: pointer;
+  font: inherit;
+  border-bottom: 1px solid var(--rule);
+}
+
+.mario-toolbar a:hover,
+.mario-toolbar button:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.mario-wrap:fullscreen {
+  max-height: none;
+  aspect-ratio: auto;
+  border: 0;
+}

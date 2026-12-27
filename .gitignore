@@ -29,3 +29,10 @@ codex-session*.md
 .DS_Store
 .idea/
 .vscode/
+
+# Godot editor cache
+.godot/
+/godot/**/*.import
+
+# Godot Web 导出产物：不提交仓库，由 tools/build_godot_web.sh / GitHub Actions 生成
+/web/games/mario-level1/
